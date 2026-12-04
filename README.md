@@ -1,9 +1,20 @@
 
-# LAB 4 - MULTI-ROUTE SPA ARCHITECTURE
+# Lab 5 · React
 
 React + Vite + React Router v7
 
-## Exercise List
+## Exercise 0.1 · Pure useReducer and Split Context
+
+Open `/dashboard` to view **#JusticeForHimassTanVuu**. The dashboard starts in dark mode with Reels selected. Use the theme button to switch between dark and light, and use Evidence, Reels, or Chat to change the active section.
+
+- `appReducer` returns new state for `TOGGLE_THEME` and `SET_ACTIVE_TAB` and returns the original state for unknown actions. `SET_ACTIVE_TAB` takes the section ID in `action.payload`.
+- `AppProvider` uses `useReducer` and exposes state and dispatch through `AppStateContext` and `AppDispatchContext`. Consumers use `useAppState` and `useAppDispatch`.
+- A theme-dependent effect sets `document.documentElement.dataset.theme`. `ThemeToggle` consumes only dispatch, and the CSS keyed to that attribute shows the appropriate button label.
+- App state contains `theme` and `activeTab`. Pagination belongs in the component that owns the paginated content.
+
+Run the reducer tests, lint, and production build with `npm test`, `npm run lint`, and `npm run build`.
+
+## Lab 4 exercises
 
 ### Exercise 1.1 - Performance & Resiliency
 - React.lazy()
@@ -72,6 +83,7 @@ Build for production:
 
 | Exercise | Route |
 |---|---|
+| 0.1 | /dashboard |
 | 1.1 | /people/1 |
 | 1.2 | / |
 | 1.2.1 | /people |

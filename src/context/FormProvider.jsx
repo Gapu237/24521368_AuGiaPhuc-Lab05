@@ -1,14 +1,9 @@
 
-import {
-  createContext,
-  useContext,
-  useState
-} from "react";
+import { useState } from "react";
+import { FormContext } from "./FormContext";
 
 // Exercise 1.3 - Sprint 2
 // Shared Form Context
-
-export const FormContext = createContext(null);
 
 export function FormProvider({ children }) {
   const [formData, setFormData] = useState({
@@ -72,14 +67,3 @@ export function FormProvider({ children }) {
   );
 }
 
-export function useFormContext() {
-  const context = useContext(FormContext);
-
-  if (!context) {
-    throw new Error(
-      "useFormContext must be used within FormProvider"
-    );
-  }
-
-  return context;
-}

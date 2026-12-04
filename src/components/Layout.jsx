@@ -1,13 +1,18 @@
 
 import { NavLink, Outlet } from "react-router";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Layout() {
   return (
     <>
       <header>
-        <h2>Lab 4 - Multi-Route SPA Architecture</h2>
+        <div className="site-header">
+          <h2>Lab 5 · React</h2>
+          <ThemeToggle />
+        </div>
 
-        <nav>
+        <nav aria-label="Main navigation">
+          <NavLink to="/dashboard">Dashboard</NavLink>
           <NavLink
             to="/"
             end

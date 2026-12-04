@@ -1,5 +1,5 @@
 {
-  "name": "lab4-react",
+  "name": "lab5-react",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "test": "node --test",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -24,5 +25,10 @@
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.13.0",
     "vite": "^8.3.6"
+  },
+  "overrides": {
+    "eslint": {
+      "cross-spawn": "7.1.0"
+    }
   }
 }
