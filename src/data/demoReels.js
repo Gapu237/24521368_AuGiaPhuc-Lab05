@@ -2,19 +2,19 @@
 export const demoReels = [
   {
     id: "demo-orbit",
-    src: `${import.meta.env.BASE_URL}reels/orbit.webm`,
+    videoFile: "orbit.webm",
     title: "Orbit",
     description: "A teal circle traces an orbit."
   },
   {
     id: "demo-ripple",
-    src: `${import.meta.env.BASE_URL}reels/ripple.webm`,
+    videoFile: "ripple.webm",
     title: "Ripple",
     description: "Violet rings expand from the center."
   },
   {
     id: "demo-drift",
-    src: `${import.meta.env.BASE_URL}reels/drift.webm`,
+    videoFile: "drift.webm",
     title: "Drift",
     description: "Three amber bars drift in opposite directions."
   }

@@ -21,3 +21,14 @@
 ## Exercise 1.1 browser check
 
 - **Tab-switch playback check** — The AI-generated Edge script attempted to return live video elements through the DevTools protocol. The protocol rejected the object reference chain before the test could switch tabs. Retaining the video references inside the page and returning only primitive assertion results fixed the check. The rerun verified that switching to Evidence or Chat paused all retained videos and disconnected the observer.
+
+## Exercise 1.2 · Endorsement error handling
+
+- **Observed defect** — The initial fetch wrapper replaced a network exception without retaining its cause. ESLint reported `preserve-caught-error` and failed.
+- **Verified fix** — The wrapper now preserves the original exception as its cause while displaying a readable message. Lint passed, and a browser test confirmed that a rejected request displayed the error without changing the count.
+- **Verification** — All 22 tests passed with an isolated MongoDB 8.0.38 instance, including concurrent writes, persistence across an API restart, and repeat seeding. Headless Edge verified the real increment, persistence after refresh, invalid ID handling, and retry after a failed load.
+
+## Exercise 1.2 · Instructor contract correction
+
+- **Observed mismatch** — The first implementation inferred an unversioned POST route, returned only the count and ID, and omitted the required `runValidators` update option.
+- **Verified fix** — HTTP tests checked `PATCH /api/v2/reels/:id/endorse`, the exact update options, the full updated Reel, and rejection of the old route and method. All 23 tests passed, including concurrent writes against MongoDB. Edge confirmed the PATCH request and the saved count after refresh while running the temporary demo.
