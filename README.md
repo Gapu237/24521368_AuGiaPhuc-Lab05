@@ -30,6 +30,14 @@ Resize the viewport or the Evidence container to check its layout. The grid show
 
 Run `npm test` for the pagination and reducer tests.
 
+## Exercise 1.1 · Vertical Reels and IntersectionObserver
+
+Run `npm run dev` and open `/dashboard` → **Reels**. Scroll or swipe in the feed. With the feed focused, use Up, Down, Page Up, or Page Down. Each reel snaps to the top of the feed. A shared observer starts muted playback at 75% visibility and pauses the outgoing reel. Leaving Reels disconnects the observer and pauses its videos.
+
+The three portrait WebM files in `public/reels/` are original, silent, geometric animations generated with Canvas and encoded as VP8. Vite serves them locally. They are synthetic playback fixtures. **Endorse** toggles a temporary local count on that card, which resets when you leave the Reels tab.
+
+Use Tab to reach the Play or Pause and Endorse buttons, then press Enter or Space. Enable reduced motion in your browser or operating system to disable the caption marquee. To check autoplay and cleanup, scroll rapidly to the last reel, scroll back, and switch to Evidence or Chat while a reel is playing. Run `npm test` for visibility threshold, race, and cleanup coverage.
+
 ## Lab 4 exercises
 
 ### Exercise 1.1 - Performance & Resiliency
@@ -101,7 +109,8 @@ Build for production:
 |---|---|
 | 0.1 | /dashboard |
 | 0.2 | /dashboard → Evidence |
-| 1.1 | /people/1 |
+| Lab 5 1.1 | /dashboard → Reels |
+| Lab 4 1.1 | /people/1 |
 | 1.2 | / |
 | 1.2.1 | /people |
 | 1.2.2 | /people/1 |

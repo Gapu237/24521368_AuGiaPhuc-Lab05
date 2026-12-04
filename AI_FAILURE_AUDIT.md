@@ -17,3 +17,7 @@
 - **Mobile overflow** — The AI-generated check compared document scroll width with viewport width, which included the vertical scrollbar. Comparing scroll width with document client width verified that both were 305px in a 320px viewport.
 - **Profiler setup** — The AI-generated Vite test plugin tried to wrap `ThemeToggle` after JSX transformation, so the Profiler never mounted. Running the plugin before JSX transformation verified a mount commit and zero further commits during pagination.
 - **Reduced motion** — The AI-generated check searched for a literal declaration in serialized CSS and failed to verify the rendered behavior. Checking the computed animation name on a skeleton element with reduced motion emulated verified that the animation was disabled.
+
+## Exercise 1.1 browser check
+
+- **Tab-switch playback check** — The AI-generated Edge script attempted to return live video elements through the DevTools protocol. The protocol rejected the object reference chain before the test could switch tabs. Retaining the video references inside the page and returning only primitive assertion results fixed the check. The rerun verified that switching to Evidence or Chat paused all retained videos and disconnected the observer.
