@@ -14,6 +14,22 @@ Open `/dashboard` to view **#JusticeForHimassTanVuu**. The dashboard starts in d
 
 Run the reducer tests, lint, and production build with `npm test`, `npm run lint`, and `npm run build`.
 
+## Exercise 0.2 · Zero-Effect Pagination and Container Queries
+
+Run `npm run dev`, open `/dashboard`, and select **Evidence**. The section has 19 synthetic demo records with six per page. **Previous** is disabled on page 1, and **Next** is disabled on page 4, which shows the final record. Use Tab to reach the pagination buttons and Enter or Space to activate them. A polite live region announces the page number.
+
+`EvidenceSection` owns the requested page. The page bounds and the visible slice are calculated during render. If the data shrinks, the displayed page clamps to the new last page. An empty dataset shows a message and page 1 of 1 with both controls disabled. Opening Evidence again starts at page 1.
+
+Resize the viewport or the Evidence container to check its layout. The grid shows one column below 32rem of container width, two from 32rem, and three from 48rem. Toggle the theme and check that the cards and pagination remain readable.
+
+### Verify render isolation in React DevTools
+
+1. Open the development app, select **Evidence**, and start a recording in the React DevTools **Profiler** tab.
+2. Click **Next**, then **Previous**. Stop recording.
+3. Select the pagination commits in the flamegraph. `EvidenceSection` and its descendants render. `ThemeToggle` should appear greyed out if visible in the tree.
+
+Run `npm test` for the pagination and reducer tests.
+
 ## Lab 4 exercises
 
 ### Exercise 1.1 - Performance & Resiliency
@@ -84,6 +100,7 @@ Build for production:
 | Exercise | Route |
 |---|---|
 | 0.1 | /dashboard |
+| 0.2 | /dashboard → Evidence |
 | 1.1 | /people/1 |
 | 1.2 | / |
 | 1.2.1 | /people |

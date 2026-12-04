@@ -1,5 +1,7 @@
 import { useAppDispatch } from "../context/useAppDispatch";
 import { useAppState } from "../context/useAppState";
+import EvidenceSection from "../components/EvidenceSection";
+import { evidenceClips } from "../data/evidenceClips";
 
 const tabs = [
   { id: "evidence", label: "Evidence" },
@@ -34,6 +36,7 @@ export default function Dashboard() {
         aria-labelledby="dashboard-section-title"
       >
         <h2 id="dashboard-section-title">{activeSection.label}</h2>
+        {activeTab === "evidence" && <EvidenceSection clips={evidenceClips} />}
       </section>
     </div>
   );

@@ -39,6 +39,13 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-title,
+  .skeleton-line {
+    animation: none;
+  }
+}
+
 /* Lab 4 - Exercise Overview */
 
 .lab-home {
@@ -158,6 +165,12 @@ body {
   color: var(--text);
 }
 
+#root {
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
 header {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -189,6 +202,12 @@ a {
 }
 
 header nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding-inline: 0.375rem;
   color: var(--text);
   text-decoration: none;
   font-weight: 500;
@@ -202,6 +221,8 @@ header nav a.active {
 }
 
 main {
+  flex: 1;
+  min-inline-size: 0;
   padding: clamp(16px, 5vw, 48px);
 }
 
@@ -211,7 +232,10 @@ main {
 }
 
 .theme-toggle,
-.dashboard-nav button {
+.dashboard-nav button,
+.evidence-pagination button {
+  min-block-size: 44px;
+  min-inline-size: 44px;
   padding: 0.65rem 1rem;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
@@ -223,7 +247,8 @@ main {
 }
 
 .theme-toggle:hover,
-.dashboard-nav button:hover {
+.dashboard-nav button:hover,
+.evidence-pagination button:not(:disabled):hover {
   border-color: var(--accent);
 }
 
@@ -269,4 +294,80 @@ main {
 
 .dashboard-section h2 {
   margin: 0;
+}
+
+.evidence-section {
+  container-name: evidence;
+  container-type: inline-size;
+}
+
+.evidence-notice,
+.evidence-empty {
+  margin: 0.75rem 0 1rem;
+}
+
+.evidence-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.75rem, 2cqi, 1.25rem);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.evidence-grid li {
+  min-inline-size: 0;
+  display: grid;
+}
+
+.evidence-card {
+  padding: clamp(0.875rem, 2.5cqi, 1.25rem);
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--background);
+  overflow-wrap: anywhere;
+}
+
+.evidence-card h3 {
+  margin: 0.375rem 0 0.5rem;
+}
+
+.evidence-card p {
+  margin: 0;
+}
+
+.evidence-player {
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+@container evidence (min-width: 32rem) {
+  .evidence-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container evidence (min-width: 48rem) {
+  .evidence-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.evidence-pagination {
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.evidence-pagination p {
+  margin: 0;
+  padding-inline: 0.375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.evidence-pagination button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
