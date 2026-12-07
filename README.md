@@ -184,6 +184,22 @@ These spellings follow the current WebMCP Community Group draft. Evidence browsi
 
   The response contains five synthetic clips. Switch to Reels or Chat and run `await context.getTools()` again to check that the Evidence tool was removed.
 
+## Lab 5 Exercise 3.2 · Human confirmation and agent discovery
+
+Run `npm run demo` and open the printed Dashboard URL. The app serves the tool descriptions, schemas, API routes, and agent policies at `/llms.txt`. There is no application-level rate limiter. The existing API limits on message length and history size still apply.
+
+`searchEvidenceClips` remains read-only on the **Evidence** tab. On **Chat**, `sendSupportMessage` accepts `{ "roomId": "general", "message": "Example support message" }`. The allowed rooms are `general`, `reels`, and `evidence`. With live Chat and a signed-in Firebase user, the tool uses the invocation's `requestUserInteraction` callback to show the exact room ID and the message it will send. It trims surrounding whitespace once, before showing the confirmation. Approval is required before obtaining an ID token or calling the existing authenticated POST route. Cancellation or rejection prevents submission. Agents should stop if approval is unavailable.
+
+The earlier WebMCP proposal included `requestUserInteraction` on the execution client. The current draft supplies an execution signal and has no such method. The tool can register through either API and reports `confirmation_unavailable` on invocations that lack the method. The consequential annotation is metadata. Manual Chat and the credential-free demo remain available. [Earlier proposal](https://webmachinelearning.github.io/webmcp/docs/proposal.html#agent), [current draft](https://webmachinelearning.github.io/webmcp/#tool-execute-callback-options-dictionary).
+
+The Chat composer uses a CSS Module for layout, prefixed Tailwind utilities for the send button, and a Lucide icon beside the text label. Tailwind's global reset is excluded. The project retains React 19. The starting code contained neither styled-components nor phosphor-react.
+
+### Verify
+
+1. Visit the demo's `/llms.txt` URL and confirm both tool names and their security policies appear.
+2. In a browser with the native WebMCP preview enabled, open **Evidence** and verify `searchEvidenceClips` still works. Switch to **Chat** and discover `sendSupportMessage`. With the current Document API, invoking it reports `confirmation_unavailable` and sends no Chat POST. Leaving Chat unregisters it.
+3. Run `npm run test:chat` to verify approval, rejection, cancelled execution, and missing consent or authentication with controlled mocks. Live Firebase and Pusher verification requires the credentials documented in Exercise 2.2.
+
 ## Lab 4 exercises
 
 ### Exercise 1.1 - Performance & Resiliency
@@ -260,6 +276,7 @@ Build for production:
 | Lab 5 2.1 | /dashboard → Chat |
 | Lab 5 2.2 | /dashboard → Chat → Send message |
 | Lab 5 3.1 | /dashboard → Evidence → WebMCP |
+| Lab 5 3.2 | /dashboard → Chat → WebMCP, /llms.txt |
 | Lab 4 1.1 | /people/1 |
 | 1.2 | / |
 | 1.2.1 | /people |

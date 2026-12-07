@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
+import { Send } from "lucide-react";
 import { loadRoomMessages, sendRoomMessage } from "../data/chatApi";
 import { addRoomMessage, demoChatMessages } from "../data/chatMessages";
 import { maxMessageLength } from "../data/chatRooms";
 import { useRealtimeRoom } from "../hooks/useRealtimeRoom";
+import { useSupportMessageMcp } from "../hooks/useSupportMessageMcp";
+import styles from "./ChatConversation.module.css";
 
 export default function ChatConversation({ roomId, demo, user }) {
   const [messagesByRoom, setMessagesByRoom] = useState(() => demo ? demoChatMessages : {});
@@ -13,6 +16,10 @@ export default function ChatConversation({ roomId, demo, user }) {
   const [subscriptionVersion, setSubscriptionVersion] = useState(0);
   const messages = messagesByRoom[roomId] ?? [];
   const text = draft.roomId === roomId ? draft.text : "";
+
+  useSupportMessageMcp(user, (destination, message) => {
+    setMessagesByRoom((previous) => addRoomMessage(previous, destination, message));
+  });
 
   useRealtimeRoom(user ? roomId : null, (message) => {
     setMessagesByRoom((previous) => addRoomMessage(previous, roomId, message));
@@ -74,7 +81,7 @@ export default function ChatConversation({ roomId, demo, user }) {
         ) : <p>{demo || user ? "No messages in this room yet." : "Sign in to load room messages."}</p>}
       </div>
       {historyError?.roomId === roomId && <p role="alert">{historyError.message}</p>}
-      <form className="chat-composer" onSubmit={submitMessage}>
+      <form className={`chat-composer ${styles.composer}`} onSubmit={submitMessage}>
         <div className="chat-field">
           <label htmlFor="chat-message">Message</label>
           <textarea
@@ -91,7 +98,12 @@ export default function ChatConversation({ roomId, demo, user }) {
           </p>
           {sendError?.roomId === roomId && <p role="alert">{sendError.message}</p>}
         </div>
-        <button type="submit" disabled={pending || !text.trim() || (!demo && !user)}>
+        <button
+          type="submit"
+          className="tw:inline-flex tw:items-center tw:gap-2"
+          disabled={pending || !text.trim() || (!demo && !user)}
+        >
+          <Send size={16} aria-hidden="true" />
           {pending ? "Sending…" : demo ? "Add local message" : "Send message"}
         </button>
       </form>

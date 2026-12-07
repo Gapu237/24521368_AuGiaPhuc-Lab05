@@ -48,3 +48,9 @@
 
 - **Observed API difference** — The current WebMCP draft uses `document.modelContext`, `inputSchema`, nested read-only annotations, and registration-signal cleanup. The instructor example uses the earlier Navigator and name-based cleanup form.
 - **Verification** — Eight new mock-based tests passed alongside the 42 baseline tests. The installed Chrome 158 with the WebMCP testing flag verified native registration, execution, the read-only annotation, and cleanup. Default Edge 158 exposed neither API and passed the Dashboard regression checks. No AI-generated implementation defect was observed in these checks.
+
+## Exercise 3.2 · Consent and styling verification
+
+- **Stylesheet import placement** — The initial AI-generated patch placed the Tailwind imports after existing style rules. Moving the imports to the start of the stylesheet let the build process them. The Edge rerun verified the utility spacing and CSS Module layout on the composer.
+- **Browser assertion** — The first Edge test expected the computed display to be `inline-flex`. The browser reports `flex` because the send button is a grid item. The rerun checked the actual flex layout and utility gap and passed.
+- **Verification** — All 60 automated tests passed. Controlled mocks covered successful confirmation and the blocked cases. Native Chrome registered the tool, reported `confirmation_unavailable`, and issued no Chat POST. The running demo served `/llms.txt` as plain text. Live Firebase and Pusher were not used.

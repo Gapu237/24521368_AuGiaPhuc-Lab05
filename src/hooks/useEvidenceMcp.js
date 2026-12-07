@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { evidenceClips } from "../data/evidenceClips";
+import { registerWebMcpTool } from "./registerWebMcpTool";
 
 const toolName = "searchEvidenceClips";
 
@@ -28,29 +29,5 @@ const evidenceTool = {
 };
 
 export function useEvidenceMcp() {
-  useEffect(() => {
-    const modelContext = document.modelContext ?? navigator.modelContext;
-    if (typeof modelContext?.registerTool !== "function") return;
-
-    // Older Navigator implementations remove a synchronous registration by name.
-    if (typeof modelContext.unregisterTool === "function") {
-      try {
-        modelContext.registerTool(evidenceTool);
-      } catch {
-        return;
-      }
-      return () => modelContext.unregisterTool(toolName);
-    }
-
-    const lifetime = new AbortController();
-    try {
-      // The current API accepts a registration signal and may return a Promise.
-      Promise.resolve(modelContext.registerTool(evidenceTool, { signal: lifetime.signal })).catch(() => {});
-    } catch {
-      lifetime.abort();
-      return;
-    }
-
-    return () => lifetime.abort();
-  }, []);
+  useEffect(() => registerWebMcpTool(evidenceTool), []);
 }

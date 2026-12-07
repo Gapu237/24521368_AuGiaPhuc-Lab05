@@ -1,4 +1,8 @@
 
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
+
 /* Exercise 1.1 - Skeleton Loading */
 
 .skeleton {
@@ -457,21 +461,6 @@ main {
 
 .chat-history li p {
   white-space: pre-wrap;
-}
-
-.chat-composer {
-  display: grid;
-  gap: 0.75rem;
-  justify-items: start;
-}
-
-.chat-composer .chat-field,
-.chat-composer textarea {
-  inline-size: 100%;
-}
-
-.chat-composer textarea {
-  resize: vertical;
 }
 
 /* Lab 5 Exercise 1.1 - Vertical reels */

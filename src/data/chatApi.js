@@ -19,7 +19,9 @@ export function getChatStatus(signal) {
 }
 
 async function roomRequest(roomId, user, options = {}) {
+  options.signal?.throwIfAborted();
   const token = await user.getIdToken();
+  options.signal?.throwIfAborted();
   return chatRequest(`rooms/${encodeURIComponent(roomId)}/messages`, {
     ...options,
     headers: { ...options.headers, Authorization: `Bearer ${token}` }
@@ -30,8 +32,9 @@ export function loadRoomMessages(roomId, user, signal) {
   return roomRequest(roomId, user, { signal });
 }
 
-export function sendRoomMessage(roomId, user, text) {
+export function sendRoomMessage(roomId, user, text, signal) {
   return roomRequest(roomId, user, {
+    ...(signal && { signal }),
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text })

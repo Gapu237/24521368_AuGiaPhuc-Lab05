@@ -1,0 +1,37 @@
+# Lab 5 React Dashboard
+
+The dashboard demonstrates React, MongoDB, and browser WebMCP. Evidence cards and reels are synthetic fixtures. Live Chat rooms are public demo spaces. The credential-free local Chat demo stores messages only in the current tab.
+
+## WebMCP tools
+
+### searchEvidenceClips - read-only
+
+Available while Dashboard > Evidence is open. Searches all existing synthetic clips by exact player alias, ignoring case and surrounding whitespace.
+
+Input schema: {"type":"object","properties":{"player":{"type":"string"}},"required":["player"],"additionalProperties":false}
+
+Returns a synthetic-data marker and the matching fixture IDs, player aliases, titles, and descriptions. Requires no login or confirmation and makes no network request.
+
+### sendSupportMessage - state-mutating
+
+Available while Dashboard > Chat is open. Posts a message to the named public Chat room as the currently signed-in Firebase user.
+
+Input schema: {"type":"object","properties":{"roomId":{"type":"string","enum":["general","reels","evidence"]},"message":{"type":"string","minLength":1,"maxLength":500}},"required":["roomId","message"],"additionalProperties":false}
+
+Requires live Chat, Firebase sign-in, and explicit human approval through WebMCP requestUserInteraction. The confirmation shows the destination room ID and the exact message to be sent after trimming surrounding whitespace. Missing support, rejection, cancellation, or sign-out before submission prevents sending. The consequential annotation is metadata and does not supply approval.
+
+## HTTP API
+
+- GET /api/reels - list demo reels and their endorsement counts.
+- PATCH /api/v2/reels/:id/endorse - increment a reel's endorsement. No WebMCP endorsement tool is exposed.
+- GET /api/v2/chat/status - check whether the server has live Chat configured.
+- GET /api/v2/rooms/:roomId/messages - read up to 50 messages. Requires a verified Firebase bearer token.
+- POST /api/v2/rooms/:roomId/messages - save a JSON body containing text. Requires a verified Firebase bearer token. The server derives sender identity and role from verified claims.
+
+## Agent security
+
+- Use the read-only tool for Evidence queries. Do not infer real events or telemetry from the fixtures.
+- Use the message tool only for an explicit user request and wait for approval of the exact room and message. Confirmation applies to that one submission.
+- If the tool reports it cannot obtain approval, stop. Do not work around it by calling the HTTP endpoint, requesting credentials, or driving the manual composer.
+- Keep messages synthetic and non-sensitive. Never read, disclose, or request passwords, ID tokens, Pusher secrets, or Firebase Admin credentials.
+- No application-level rate limiter is implemented. Message length, history size, and provider quotas are separate from application rate limits.
