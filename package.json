@@ -8,7 +8,7 @@
     "demo": "node --env-file-if-exists=.env server/demo.js",
     "server": "node --env-file-if-exists=.env server/index.js",
     "seed": "node --env-file-if-exists=.env server/seed.js",
-    "test:db": "node --env-file-if-exists=.env --test server/reels.mongo.test.js",
+    "test:db": "node --env-file-if-exists=.env --test server/reels.mongo.test.js server/chat.mongo.test.js",
     "build": "vite build",
     "lint": "eslint .",
     "test": "node --test && npm run test:chat",
@@ -18,7 +18,9 @@
   "dependencies": {
     "express": "^5.3.0",
     "firebase": "^13.4.0",
+    "firebase-admin": "^14.5.1",
     "mongoose": "^8.24.12",
+    "pusher": "^5.3.4",
     "pusher-js": "^8.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

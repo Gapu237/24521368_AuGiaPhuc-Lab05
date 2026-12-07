@@ -73,7 +73,8 @@ describe("useRealtimeRoom with a mocked Pusher client", () => {
     const [connection] = clients;
     expect(Pusher).toHaveBeenCalledExactlyOnceWith("test-key", { cluster: "test-cluster", forceTLS: true });
     expect(connection.client.subscribe).toHaveBeenCalledExactlyOnceWith("room-general");
-    expect(connection.channel.bind).toHaveBeenCalledExactlyOnceWith("chat-message", expect.any(Function));
+    expect(connection.channel.bind).toHaveBeenCalledWith("chat-message", expect.any(Function));
+    expect(connection.channel.bind).toHaveBeenCalledWith("pusher:subscription_succeeded", expect.any(Function));
     unmount();
     expectCleaned(connection, "room-general");
   });

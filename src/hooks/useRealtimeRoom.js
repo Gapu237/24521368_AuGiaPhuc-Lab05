@@ -2,9 +2,12 @@ import { useEffect, useEffectEvent } from "react";
 import Pusher from "pusher-js";
 import { getPusherConfig } from "../data/chatConfig";
 
-export function useRealtimeRoom(roomId, onMessage) {
+export function useRealtimeRoom(roomId, onMessage, onSubscribed) {
   const handleMessage = useEffectEvent((subscribedRoomId, message) => {
     if (subscribedRoomId === roomId) onMessage(message);
+  });
+  const handleSubscription = useEffectEvent((subscribedRoomId) => {
+    if (subscribedRoomId === roomId) onSubscribed?.();
   });
 
   useEffect(() => {
@@ -18,6 +21,9 @@ export function useRealtimeRoom(roomId, onMessage) {
 
     channel.bind("chat-message", (message) => {
       if (active) handleMessage(roomId, message);
+    });
+    channel.bind("pusher:subscription_succeeded", () => {
+      if (active) handleSubscription(roomId);
     });
 
     return () => {

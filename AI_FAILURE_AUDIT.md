@@ -38,3 +38,8 @@
 - **Observed dependency issues** — The first audit after installing Firebase reported a vulnerable gRPC dependency pulled in by Firestore. It also flagged the existing ESLint dependencies `cross-spawn` and `minimatch`.
 - **Verified fix** — The resolved versions are now `@grpc/grpc-js@1.13.7`, `cross-spawn@7.1.2`, and `minimatch@11.0.10`. A fresh audit reported zero vulnerabilities. Chat uses Firebase App and Auth.
 - **Verification** — All 33 automated tests passed, including seven tests with mocked Pusher and Firebase SDKs. A separate Edge run verified the local Chat workflow, prior Dashboard features, real MongoDB endorsements, and inherited Lab 4 routes. Both external providers were unconfigured for that browser run, and it recorded no provider traffic.
+
+## Exercise 2.2 · Browser reload verification
+
+- **Observed defect** — The temporary Edge script checked for a Dashboard button immediately after requesting reload. It could match the old document and then fail when the button disappeared during navigation.
+- **Verified fix** — The script now waits for a new navigation time origin and the new Dashboard button. The rerun verified saved history after reload, room isolation, duplicate event suppression, and sign-out using controlled provider mocks with real MongoDB. A separate run verified the credential-free demo.

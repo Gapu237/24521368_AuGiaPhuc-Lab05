@@ -1,29 +1,30 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import ChatConversation from "./ChatConversation";
+import { getChatStatus } from "../data/chatApi";
 import { getPusherConfig } from "../data/chatConfig";
-import { addRoomMessage, chatRooms, demoChatMessages } from "../data/chatMessages";
+import { chatRooms } from "../data/chatRooms";
 import { useFirebaseAuth } from "../hooks/useFirebaseAuth";
-import { useRealtimeRoom } from "../hooks/useRealtimeRoom";
 
 export default function ChatSection() {
-  const demo = getPusherConfig() === null;
   const [roomId, setRoomId] = useState(chatRooms[0].id);
-  const [messagesByRoom, setMessagesByRoom] = useState(() => demo ? demoChatMessages : {});
-  const [draft, setDraft] = useState("");
+  const [serverStatus, setServerStatus] = useState("checking");
   const auth = useFirebaseAuth();
-  const messages = messagesByRoom[roomId] ?? [];
+  const clientConfigured = auth.configured && getPusherConfig() !== null;
+  const demo = !clientConfigured || serverStatus === "demo";
+  const user = clientConfigured && serverStatus === "live" ? auth.user : null;
 
-  useRealtimeRoom(roomId, (message) => {
-    setMessagesByRoom((previous) => addRoomMessage(previous, roomId, message));
-  });
+  useEffect(() => {
+    if (!clientConfigured) return;
+    const controller = new AbortController();
 
-  function submitLocalMessage(event) {
-    event.preventDefault();
-    if (!demo || !draft.trim()) return;
+    getChatStatus(controller.signal).then(({ enabled }) => {
+      if (!controller.signal.aborted) setServerStatus(enabled ? "live" : "demo");
+    }).catch(() => {
+      if (!controller.signal.aborted) setServerStatus("unavailable");
+    });
 
-    const message = { id: crypto.randomUUID(), author: "Demo guest", text: draft };
-    setMessagesByRoom((previous) => addRoomMessage(previous, roomId, message));
-    setDraft("");
-  }
+    return () => controller.abort();
+  }, [clientConfigured]);
 
   let authStatus = "Firebase is not configured. Sign-in is unavailable.";
   if (auth.configured) {
@@ -31,11 +32,15 @@ export default function ChatSection() {
     else authStatus = auth.user ? `Signed in as ${auth.user.displayName || auth.user.email || "Google user"}.` : "Signed out.";
   }
 
+  const mode = demo ? "Local demo · messages stay in this tab." : {
+    checking: "Checking live Chat availability…",
+    live: "Live Chat · public demo rooms.",
+    unavailable: "Could not reach live Chat. Reopen this tab to retry."
+  }[serverStatus];
+
   return (
     <div className="chat-section">
-      <p className="chat-mode">
-        {demo ? "Local demo · messages stay in this tab." : "Pusher receive-only · public demo rooms."}
-      </p>
+      <p className="chat-mode" role="status">{mode}</p>
       <div className="chat-settings">
         <div className="chat-field">
           <label htmlFor="chat-room">Room</label>
@@ -51,35 +56,7 @@ export default function ChatSection() {
           {auth.error && <p role="alert">{auth.error}</p>}
         </div>
       </div>
-      <div className="chat-history" role="log" aria-label="Room messages" tabIndex={0}>
-        {messages.length ? (
-          <ol>
-            {messages.map(({ id, author, text }) => (
-              <li key={id}>
-                <strong>{author}</strong>
-                <p>{text}</p>
-              </li>
-            ))}
-          </ol>
-        ) : <p>No messages in this room yet.</p>}
-      </div>
-      <form className="chat-composer" onSubmit={submitLocalMessage}>
-        <div className="chat-field">
-          <label htmlFor="chat-message">Message</label>
-          <textarea
-            id="chat-message"
-            rows={3}
-            maxLength={500}
-            value={draft}
-            aria-describedby="chat-composer-help"
-            onChange={(event) => setDraft(event.target.value)}
-          />
-          <p id="chat-composer-help">Real message submission requires Exercise 2.2.</p>
-        </div>
-        <button type="submit" disabled={!demo || !draft.trim()}>
-          {demo ? "Add local message" : "Send message"}
-        </button>
-      </form>
+      <ChatConversation key={demo ? "demo" : `live-${user?.uid ?? ""}`} roomId={roomId} demo={demo} user={user} />
     </div>
   );
 }

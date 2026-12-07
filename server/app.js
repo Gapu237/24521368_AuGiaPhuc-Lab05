@@ -1,8 +1,9 @@
 import express from "express";
 import mongoose from "mongoose";
 import { Reel } from "./Reel.js";
+import { createMessageRouter } from "./messageRoutes.js";
 
-export function createApp(reelModel = Reel) {
+export function createApp(reelModel = Reel, chat) {
   const app = express();
   app.disable("x-powered-by");
 
@@ -35,6 +36,8 @@ export function createApp(reelModel = Reel) {
     response.json(reel);
   });
 
+  app.use("/api/v2", createMessageRouter(chat));
+
   app.use("/api", (_request, response) => {
     response.status(404).json({ error: "API endpoint not found." });
   });
@@ -50,14 +53,14 @@ export function createApp(reelModel = Reel) {
   return app;
 }
 
-export async function listenApi() {
+export async function listenApi(chat) {
   const port = Number(process.env.API_PORT ?? 3001);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error("API_PORT must be an integer between 1 and 65535.");
   }
 
   return new Promise((resolve, reject) => {
-    const server = createApp().listen(port, "127.0.0.1", (error) => {
+    const server = createApp(Reel, chat).listen(port, "127.0.0.1", (error) => {
       if (error) reject(new Error(`Could not start the API on port ${port} (${error.code}).`, { cause: error }));
       else resolve(server);
     });

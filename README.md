@@ -93,7 +93,7 @@ Open **Reels**, wait for a count to load, click **Endorse**, and confirm the cou
 
 ## Lab 5 Exercise 2.1 · Pusher Channels and Firebase Auth
 
-Run `npm ci` and `npm run demo`, then open **Chat** on the printed dashboard URL. Blank Pusher settings enable a labeled local demo with sample messages. Select a room and add a local message to preview the composer. Demo messages live only in the mounted Chat tab. Firebase sign-in is unavailable until a Firebase web app is configured. Real message submission requires Exercise 2.2.
+Run `npm ci` and `npm run demo`, then open **Chat** on the printed dashboard URL. Missing live settings enable a labeled local demo with sample messages. Select a room and add a local message to preview the composer. Demo messages live only in the mounted Chat tab. Firebase sign-in is unavailable until a Firebase web app is configured. Exercise 2.2 connects the live composer to the authenticated API.
 
 ### Configure the external services
 
@@ -108,15 +108,52 @@ Copy `.env.example` to `.env` if you do not already have one. Fill in the public
 Real `.env` files are Git-ignored. Vite exposes `VITE_` values to the browser. Keep Pusher server secrets and Firebase Admin credentials out of those variables and out of the repository.
 
 1. In Firebase Authentication, enable **Google** as a sign-in provider and authorize the hostname you use to open the app, such as `localhost` for your development project. Open Chat and verify Google sign-in, the signed-in status, and sign-out. [Firebase web authentication guide](https://firebase.google.com/docs/auth/web/google-signin) and [authorized-domain notes](https://firebase.google.com/docs/auth/faq-and-troubleshooting).
-2. In Pusher Channels, select **General** in Chat and use the Pusher dashboard or a trusted test publisher to send an event named `chat-message` to `room-general`. Use a unique message ID for each event. Switch to Reels or Evidence within Chat to verify subscription changes. These Pusher channels are public demo channels. Send synthetic test data only. [Pusher Channels JavaScript guide](https://pusher.com/docs/channels/getting_started/javascript/).
+2. With live settings configured, sign in and select **General** in Chat. Use the Pusher dashboard or a trusted test publisher to send an event named `chat-message` to `room-general`. Use a unique message ID for each event. Switch to Reels or Evidence within Chat to verify subscription changes. These Pusher channels are public demo channels. Send synthetic test data only. [Pusher Channels JavaScript guide](https://pusher.com/docs/channels/getting_started/javascript/).
 
 ```json
-{ "id": "test-1", "author": "Demo publisher", "text": "Hello from Pusher" }
+{ "_id": "000000000000000000000001", "senderName": "Demo publisher", "text": "Hello from Pusher", "createdAt": "2026-12-07T12:00:00.000Z" }
 ```
 
 The Chat subscription effect depends only on the room ID. React's `useEffectEvent` delivers messages to the latest callback without reopening the connection on typing, message updates, or theme changes. Leaving the room or Chat unbinds the channel, unsubscribes, and disconnects.
 
 `npm run test:chat` runs the React lifecycle tests with mocked Pusher and Firebase SDKs. `npm test` also checks message IDs and the existing exercises. Headless Edge verified local Chat against the temporary MongoDB demo with both providers unconfigured. Live Pusher and Firebase verification requires your service configuration.
+
+## Lab 5 Exercise 2.2 · Change Streams and token-verified Chat
+
+### Local demo
+
+```powershell
+npm ci
+npm run demo
+```
+
+Open **Dashboard → Chat** on the printed URL. The demo now starts a one-member MongoDB replica set using the same cached MongoDB 8.0.38 binary. It needs no separate MongoDB service and data resets when the demo restarts. If the client or server live settings are missing, the composer works locally and sends no message requests. Locally added messages stay in that Chat mount.
+
+### Live setup
+
+1. Configure the Firebase web app and Pusher client settings from Exercise 2.1. Use the same Firebase project and Pusher app on the server and client.
+2. In the Git-ignored `.env`, set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and `FIREBASE_PRIVATE_KEY` from the Firebase Admin service account. A quoted PEM value can use literal `\n` sequences between lines. Set `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, and `PUSHER_CLUSTER` from the Pusher Channels app. Keep these server values out of all `VITE_` variables. Live verification rejects Firebase Auth emulator configuration. [Firebase Admin token verification](https://firebase.google.com/docs/auth/admin/verify-id-tokens).
+3. Restart `npm run demo` to test live services with the temporary database. For durable data, use `MONGODB_URI` with a replica set or sharded cluster, then follow the existing `npm run seed`, `npm run server`, and `npm run dev` workflow. Use HTTPS for live deployment. [MongoDB Change Streams requirements](https://www.mongodb.com/docs/manual/changestreams/).
+
+| Method and path | Result |
+| --- | --- |
+| `GET /api/v2/chat/status` | Reports whether server-side Chat is configured |
+| `GET /api/v2/rooms/:roomId/messages` | Loads up to 50 recent messages in the requested room |
+| `POST /api/v2/rooms/:roomId/messages` | Saves a JSON body containing `text` and returns the inserted message |
+
+Both message routes require `Authorization: Bearer <Firebase ID token>`. The allowed rooms are `general`, `reels`, and `evidence`. Text is trimmed and limited to 500 characters. The server verifies tokens and revocation through Firebase Admin and derives the sender from verified claims. The role defaults to `member` unless a trusted custom claim sets `role: "admin"`. The API returns `401` for missing or invalid tokens and `404` for unknown rooms.
+
+The watcher broadcasts inserts only. It sends `chat-message` to `room-${roomId}` with `_id`, `text`, `senderName`, and `createdAt`. These are public Pusher channels. Keep test messages synthetic and non-sensitive. The client merges API and event results by MongoDB ID and refreshes room history after a subscription succeeds.
+
+The watcher retains its resume token in memory while the process runs. Run one watcher-enabled API process for a given deployment. A process restart or expired oplog can interrupt event delivery. Saved messages remain available through room history.
+
+### Verify
+
+For a live check, open two browser sessions with valid Google sign-in. Select the same room in each, send a synthetic message, and check that each session displays it once. Switch one session to another room and send again. The other room should receive nothing. Refresh the original room to check history. In a signed-out session, verify that the composer requires sign-in.
+
+`npm test` includes controlled Firebase/Pusher mocks and a real temporary replica-set test for insert events, room isolation, retry, and cleanup. `npm run test:db` runs the MongoDB integration suites. The Chat suite always uses its own temporary replica set.
+
+Headless Edge verified the credential-free demo separately from the authenticated browser flow. The authenticated check used mocked Firebase/Pusher services and real Express and MongoDB. Live external-service delivery and token verification require the configuration above.
 
 ## Lab 4 exercises
 
@@ -192,6 +229,7 @@ Build for production:
 | Lab 5 1.1 | /dashboard → Reels |
 | Lab 5 1.2 | /dashboard → Reels → Endorse |
 | Lab 5 2.1 | /dashboard → Chat |
+| Lab 5 2.2 | /dashboard → Chat → Send message |
 | Lab 4 1.1 | /people/1 |
 | 1.2 | / |
 | 1.2.1 | /people |
