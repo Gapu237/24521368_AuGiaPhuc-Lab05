@@ -43,3 +43,8 @@
 
 - **Observed defect** — The temporary Edge script checked for a Dashboard button immediately after requesting reload. It could match the old document and then fail when the button disappeared during navigation.
 - **Verified fix** — The script now waits for a new navigation time origin and the new Dashboard button. The rerun verified saved history after reload, room isolation, duplicate event suppression, and sign-out using controlled provider mocks with real MongoDB. A separate run verified the credential-free demo.
+
+## Exercise 3.1 · WebMCP compatibility verification
+
+- **Observed API difference** — The current WebMCP draft uses `document.modelContext`, `inputSchema`, nested read-only annotations, and registration-signal cleanup. The instructor example uses the earlier Navigator and name-based cleanup form.
+- **Verification** — Eight new mock-based tests passed alongside the 42 baseline tests. The installed Chrome 158 with the WebMCP testing flag verified native registration, execution, the read-only annotation, and cleanup. Default Edge 158 exposed neither API and passed the Dashboard regression checks. No AI-generated implementation defect was observed in these checks.

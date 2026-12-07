@@ -1,8 +1,10 @@
 import { useState } from "react";
 import EvidenceGrid from "./EvidenceGrid";
 import { getPageBounds } from "../data/evidencePagination";
+import { useEvidenceMcp } from "../hooks/useEvidenceMcp";
 
 export default function EvidenceSection({ clips, pageSize = 6 }) {
+  useEvidenceMcp();
   const [requestedPage, setRequestedPage] = useState(1);
   const { currentPage, totalPages } = getPageBounds(clips, requestedPage, pageSize);
 

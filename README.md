@@ -155,6 +155,35 @@ For a live check, open two browser sessions with valid Google sign-in. Select th
 
 Headless Edge verified the credential-free demo separately from the authenticated browser flow. The authenticated check used mocked Firebase/Pusher services and real Express and MongoDB. Live external-service delivery and token verification require the configuration above.
 
+## Lab 5 Exercise 3.1 · Browser WebMCP Evidence search
+
+Run `npm run demo`, open the printed Dashboard URL, and select **Evidence**. That tab owns the `searchEvidenceClips` tool. It searches all existing synthetic Evidence fixtures by exact player alias, ignoring case and surrounding whitespace. The response is `{ synthetic: true, clips: [...] }`, with only the existing IDs, player aliases, titles, and descriptions. The tool is read-only and leaves the registry when you leave Evidence.
+
+### WebMCP API compatibility
+
+| Instructor example | Browser implementation |
+| --- | --- |
+| `navigator.modelContext.registerTool(tool)` | Uses `document.modelContext` when available and falls back to `navigator.modelContext`. |
+| `parameters` | Declares the required string `player` using the tool's JSON Schema in `inputSchema`. |
+| `readOnlyHint: true` | Sets `annotations.readOnlyHint: true`. |
+| `unregisterTool(name)` | Calls the legacy method where present. The current registration receives an `AbortSignal` that React aborts during cleanup. |
+
+These spellings follow the current WebMCP Community Group draft. Evidence browsing and pagination work when neither API is available. The extension-free app uses no polyfill. [WebMCP draft](https://webmachinelearning.github.io/webmcp/), [Chrome WebMCP API changes](https://developer.chrome.com/docs/ai/webmcp/updates).
+
+### Verify the tool
+
+- `npm test` includes mocked Navigator and Document APIs. The tests cover filtering, read-only output, re-rendering, StrictMode, and cleanup.
+- For a native check in an installed compatible Chromium browser, use its optional **WebMCP for testing** flag if the API is disabled by default. Open **Evidence**, then use the console without installing an extension. [Chrome WebMCP setup](https://developer.chrome.com/docs/ai/webmcp).
+
+  ```js
+  const context = document.modelContext;
+  const tool = (await context.getTools()).find(({ name }) => name === "searchEvidenceClips");
+  const result = await context.executeTool(tool, { player: "Demo Player A" });
+  typeof result === "string" ? JSON.parse(result) : result;
+  ```
+
+  The response contains five synthetic clips. Switch to Reels or Chat and run `await context.getTools()` again to check that the Evidence tool was removed.
+
 ## Lab 4 exercises
 
 ### Exercise 1.1 - Performance & Resiliency
@@ -230,6 +259,7 @@ Build for production:
 | Lab 5 1.2 | /dashboard → Reels → Endorse |
 | Lab 5 2.1 | /dashboard → Chat |
 | Lab 5 2.2 | /dashboard → Chat → Send message |
+| Lab 5 3.1 | /dashboard → Evidence → WebMCP |
 | Lab 4 1.1 | /people/1 |
 | 1.2 | / |
 | 1.2.1 | /people |
