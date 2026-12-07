@@ -32,3 +32,9 @@
 
 - **Observed mismatch** — The first implementation inferred an unversioned POST route, returned only the count and ID, and omitted the required `runValidators` update option.
 - **Verified fix** — HTTP tests checked `PATCH /api/v2/reels/:id/endorse`, the exact update options, the full updated Reel, and rejection of the old route and method. All 23 tests passed, including concurrent writes against MongoDB. Edge confirmed the PATCH request and the saved count after refresh while running the temporary demo.
+
+## Exercise 2.1 · Dependency and verification audit
+
+- **Observed dependency issues** — The first audit after installing Firebase reported a vulnerable gRPC dependency pulled in by Firestore. It also flagged the existing ESLint dependencies `cross-spawn` and `minimatch`.
+- **Verified fix** — The resolved versions are now `@grpc/grpc-js@1.13.7`, `cross-spawn@7.1.2`, and `minimatch@11.0.10`. A fresh audit reported zero vulnerabilities. Chat uses Firebase App and Auth.
+- **Verification** — All 33 automated tests passed, including seven tests with mocked Pusher and Firebase SDKs. A separate Edge run verified the local Chat workflow, prior Dashboard features, real MongoDB endorsements, and inherited Lab 4 routes. Both external providers were unconfigured for that browser run, and it recorded no provider traffic.

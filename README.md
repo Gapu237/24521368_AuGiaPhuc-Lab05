@@ -91,6 +91,33 @@ Open **Reels**, wait for a count to load, click **Endorse**, and confirm the cou
 
 `npm test` runs all tests, including the temporary MongoDB integration test. `npm run test:db` runs that test alone. To run it against a different MongoDB instance, set `MONGODB_TEST_URI` in the shell or in `.env` for `npm run test:db`. Use credentials allowed to create and drop the randomly named test database. The test checks concurrent increments, persistence across an API restart, and reseeding.
 
+## Lab 5 Exercise 2.1 · Pusher Channels and Firebase Auth
+
+Run `npm ci` and `npm run demo`, then open **Chat** on the printed dashboard URL. Blank Pusher settings enable a labeled local demo with sample messages. Select a room and add a local message to preview the composer. Demo messages live only in the mounted Chat tab. Firebase sign-in is unavailable until a Firebase web app is configured. Real message submission requires Exercise 2.2.
+
+### Configure the external services
+
+Copy `.env.example` to `.env` if you do not already have one. Fill in the public client values for the services you want to test and restart Vite or `npm run demo`.
+
+| Variable | Value |
+| --- | --- |
+| `VITE_PUSHER_KEY`, `VITE_PUSHER_CLUSTER` | Pusher Channels app key and cluster |
+| `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN` | `apiKey` and `authDomain` from your Firebase web app |
+| `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID` | `projectId` and `appId` from the same Firebase web app |
+
+Real `.env` files are Git-ignored. Vite exposes `VITE_` values to the browser. Keep Pusher server secrets and Firebase Admin credentials out of those variables and out of the repository.
+
+1. In Firebase Authentication, enable **Google** as a sign-in provider and authorize the hostname you use to open the app, such as `localhost` for your development project. Open Chat and verify Google sign-in, the signed-in status, and sign-out. [Firebase web authentication guide](https://firebase.google.com/docs/auth/web/google-signin) and [authorized-domain notes](https://firebase.google.com/docs/auth/faq-and-troubleshooting).
+2. In Pusher Channels, select **General** in Chat and use the Pusher dashboard or a trusted test publisher to send an event named `chat-message` to `room-general`. Use a unique message ID for each event. Switch to Reels or Evidence within Chat to verify subscription changes. These Pusher channels are public demo channels. Send synthetic test data only. [Pusher Channels JavaScript guide](https://pusher.com/docs/channels/getting_started/javascript/).
+
+```json
+{ "id": "test-1", "author": "Demo publisher", "text": "Hello from Pusher" }
+```
+
+The Chat subscription effect depends only on the room ID. React's `useEffectEvent` delivers messages to the latest callback without reopening the connection on typing, message updates, or theme changes. Leaving the room or Chat unbinds the channel, unsubscribes, and disconnects.
+
+`npm run test:chat` runs the React lifecycle tests with mocked Pusher and Firebase SDKs. `npm test` also checks message IDs and the existing exercises. Headless Edge verified local Chat against the temporary MongoDB demo with both providers unconfigured. Live Pusher and Firebase verification requires your service configuration.
+
 ## Lab 4 exercises
 
 ### Exercise 1.1 - Performance & Resiliency
@@ -164,6 +191,7 @@ Build for production:
 | 0.2 | /dashboard → Evidence |
 | Lab 5 1.1 | /dashboard → Reels |
 | Lab 5 1.2 | /dashboard → Reels → Endorse |
+| Lab 5 2.1 | /dashboard → Chat |
 | Lab 4 1.1 | /people/1 |
 | 1.2 | / |
 | 1.2.1 | /people |

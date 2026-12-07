@@ -372,6 +372,108 @@ main {
   cursor: not-allowed;
 }
 
+/* Lab 5 Exercise 2.1 - Chat */
+
+.chat-section {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 0.75rem;
+}
+
+.chat-section p {
+  margin: 0;
+}
+
+.chat-mode {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.chat-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.chat-field,
+.chat-auth {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.chat-section button,
+.chat-section select,
+.chat-section textarea {
+  box-sizing: border-box;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  max-inline-size: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+
+.chat-section button:not(:disabled) {
+  border-color: var(--accent);
+  cursor: pointer;
+}
+
+.chat-section button:disabled {
+  opacity: 0.65;
+}
+
+.chat-auth p,
+.chat-history {
+  overflow-wrap: anywhere;
+}
+
+.chat-auth [role="alert"] {
+  color: var(--error);
+}
+
+.chat-history {
+  min-block-size: 8rem;
+  max-block-size: 18rem;
+  overflow: auto;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--background);
+}
+
+.chat-history ol {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding-inline-start: 1.5rem;
+}
+
+.chat-history li p {
+  white-space: pre-wrap;
+}
+
+.chat-composer {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.chat-composer .chat-field,
+.chat-composer textarea {
+  inline-size: 100%;
+}
+
+.chat-composer textarea {
+  resize: vertical;
+}
+
 /* Lab 5 Exercise 1.1 - Vertical reels */
 
 #root:has(.reels-section) {

@@ -2,6 +2,7 @@ import { useAppDispatch } from "../context/useAppDispatch";
 import { useAppState } from "../context/useAppState";
 import EvidenceSection from "../components/EvidenceSection";
 import ReelsSection from "../components/ReelsSection";
+import ChatSection from "../components/ChatSection";
 import { evidenceClips } from "../data/evidenceClips";
 
 const tabs = [
@@ -39,6 +40,7 @@ export default function Dashboard() {
         <h2 id="dashboard-section-title">{activeSection.label}</h2>
         {activeTab === "evidence" && <EvidenceSection clips={evidenceClips} />}
         {activeTab === "reels" && <ReelsSection />}
+        {activeTab === "chat" && <ChatSection />}
       </section>
     </div>
   );
