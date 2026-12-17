@@ -305,3 +305,4 @@ Actual failures and blocked checks from `scripts/finish-homework-1.ps1` (sanitiz
 - Static production frontend originally requested Vite-only /__lab5/health and attempted to parse fallback HTML. Limited endpoint to dev and checked content-type.
 - Integration assertion incorrectly expected zero after a prior test incremented community count. Changed to compare count before and after synthetic vote. Real integration remains skipped.
 - Community API originally permitted direct endorsement of synthetic fixtures despite disabled UI. Update filter excludes synthetic fixtures in dev/production, retaining isolated test execution.
+- HW2 initial TypeScript check failed TS2556 due to spreading a union of tool function argument tuples. Replaced with explicit typed Tool interface and verified typecheck.

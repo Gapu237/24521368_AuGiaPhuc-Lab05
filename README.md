@@ -1,4 +1,4 @@
-# UIT S3T Lab 5 — Homework 1
+# UIT S3T Lab 5 — Homework 2
 **Student:** Âu Gia Phúc · **Student ID:** 24521368
 
 This cumulative submission preserves the supplied HW1 source and its three 60 FPS synthetic MP4s. Homework 2 adds Evidence Copilot; Homework 3 adds authenticated two-room chat. These are academic prototypes, not evidence of misconduct or innocence.
@@ -40,6 +40,15 @@ For real MongoDB integration tests, set MONGODB_TEST_URI privately to a differen
 - No official raw handcam video, official ban log or per-frame recoil trace supplied. Synthetic clips and telemetry are clearly marked, not esports case verification.
 - The three Homework summary slides were available; Part 2 slides 30–32 detailed contracts were not. Additional fields/contracts are provisional.
 - **Security hold:** retain Mongoose 8 per rubric. Known critical dependency advisories remain. Do not deploy publicly until the security audit is clean or the instructor approves a compatible patched dependency architecture.
+
+
+## HW2: Evidence Copilot
+
+Select **HW2 Copilot** at the top. Choose a database-backed reel. The manual interface runs the same three typed tool implementations. The simple chat interface accepts only exact read-only commands `telemetry` and `timeline`; free-form instructions are not executed. Creating a private draft requires a separate explicit confirmation; cancel creates no draft. It stays in memory in the current tab and is never published.
+
+For a native WebMCP demonstration, use a compatible Chromium browser with the WebMCP experiment enabled (availability varies). Select HW2 Copilot, then inspect tool discovery through a WebMCP-capable browser assistant. The app supports both the assignment's legacy `navigator.modelContext` API and the newer `document.modelContext` with AbortSignal cleanup. If neither API exists, the manual UI remains usable. No live native browser registration was verified in this environment.
+
+Reference: [WebMCP API updates](https://developer.chrome.com/docs/ai/webmcp/updates), [WebMCP proposal](https://webmachinelearning.github.io/webmcp/docs/proposal.html). See `docs/HOMEWORK_2_CONTRACT.md`.
 
 ---
 

@@ -33,3 +33,17 @@ html,body,#root{height:100%;min-height:0}
 .marquee{z-index:2;top:18px;opacity:.18}
 .controls{position:relative;z-index:5}
 @media(max-width:600px){.feed-content{left:16px;right:16px;bottom:14px}.feed-content h2{font-size:21px}.feed-content>p:not(.eyebrow){font-size:11px;line-height:1.35;max-width:80%}.verification{margin:6px 0;padding:5px 8px}.telemetry-overlay{top:62px;right:12px;min-width:106px;padding:9px;gap:8px;font-size:12px}.telemetry-overlay small{display:block;margin:3px 0 0;font-size:7px}.play-toggle{top:108px;left:12px;padding:8px 11px}.media-error{top:158px;left:12px}.source{display:none}.endorse{margin-top:7px;min-height:44px}.test-count,.community-count{font-size:9px;margin:5px 0}.demo-note{margin-top:4px}.site-footer{padding:8px;font-size:7px}.controls{flex-wrap:nowrap;overflow-x:auto}.test-mode-pill{white-space:nowrap}}
+
+/* HW2 accessible workspace */
+.app-nav{display:flex;flex:0 0 auto;gap:8px;padding:8px clamp(12px,5vw,70px);border-bottom:1px solid #343540;background:#11131b}
+.app-nav button,.workspace-panel button{min-height:44px;border:1px solid #585c6b;border-radius:8px;background:#212433;color:#fff;padding:10px 14px;cursor:pointer}
+.app-nav button[aria-pressed=true]{background:#e8977d;color:#151219;border-color:#e8977d;font-weight:700}
+.workspace-panel{flex:1;min-height:0;overflow:auto;padding:24px clamp(16px,6vw,80px);color:#f3f0ea}
+.workspace-panel>p{max-width:760px;color:#d1d2db;line-height:1.6}
+.workspace-panel label{display:grid;gap:6px;margin:14px 0;max-width:660px}
+.workspace-panel select,.workspace-panel textarea,.workspace-panel input{font:inherit;color:#fff;background:#151822;border:1px solid #777b89;border-radius:8px;padding:12px;min-height:44px;max-width:100%}
+.workspace-panel textarea{width:min(760px,100%)}.workspace-panel button:disabled{opacity:.6;cursor:not-allowed}
+.workspace-panel button:focus-visible,.workspace-panel input:focus-visible,.workspace-panel textarea:focus-visible{outline:3px solid #f2a58b;outline-offset:3px}
+.workspace-panel pre{background:#151822;padding:16px;border:1px solid #343746;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:760px;color:#d9edff}
+.panel-heading{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.panel-heading h2{font-size:clamp(22px,3vw,32px);margin:0}.panel-heading p{color:#9de1c1;margin:0}
+.tool-actions{display:flex;gap:10px;flex-wrap:wrap}

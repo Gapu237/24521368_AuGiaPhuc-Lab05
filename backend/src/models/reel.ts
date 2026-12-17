@@ -15,6 +15,13 @@ const reelSchema = new Schema({
   telemetry: { type: telemetrySchema, required: true },
   endorseCount: { type: Number, min: 0, default: 0 },
   source: { type: String, trim: true, maxlength: 2048, default: '' },
+  evidenceTimeline: {
+    officialBanTimestamp: Date,
+    recordingTimestamp: Date,
+    officialLogSource: { type: String, maxlength: 2048 },
+    recordingSource: { type: String, maxlength: 2048 },
+    verified: { type: Boolean, default: false },
+  },
   verification: {
     status: { type: String, enum: ['unverified', 'in_review', 'verified', 'disputed'], default: 'unverified' },
     notes: { type: String, trim: true, maxlength: 3000, default: '' },
