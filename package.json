@@ -1,54 +1,21 @@
 {
-  "name": "lab5-react",
+  "name": "himass-tan-vuu-telemetry-platform",
   "private": true,
-  "version": "0.0.0",
-  "type": "module",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
   "scripts": {
-    "dev": "vite",
-    "demo": "node --env-file-if-exists=.env server/demo.js",
-    "server": "node --env-file-if-exists=.env server/index.js",
-    "seed": "node --env-file-if-exists=.env server/seed.js",
-    "test:db": "node --env-file-if-exists=.env --test server/reels.mongo.test.js server/chat.mongo.test.js",
-    "build": "vite build",
-    "lint": "eslint .",
-    "test": "node --test && npm run test:chat",
-    "test:chat": "vitest run src/hooks",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "express": "^5.3.0",
-    "firebase": "^13.4.0",
-    "firebase-admin": "^14.5.1",
-    "lucide-react": "^1.88.0",
-    "mongoose": "^8.24.12",
-    "pusher": "^5.3.4",
-    "pusher-js": "^8.6.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-router": "^7.18.6"
+    "dev": "concurrently \"npm run dev --workspace backend\" \"npm run dev --workspace frontend\"",
+    "demo:hw1": "node scripts/demo-hw1.mjs",
+    "build": "npm run build --workspace backend && npm run build --workspace frontend",
+    "typecheck": "npm run typecheck --workspace backend && npm run typecheck --workspace frontend",
+    "test": "npm run test --workspace backend && npm run test --workspace frontend"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@tailwindcss/vite": "^4.3.5",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
-    "eslint": "^10.14.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.7",
-    "globals": "^17.13.0",
-    "jsdom": "^31.0.1",
-    "mongodb-memory-server-core": "^11.4.0",
-    "tailwindcss": "^4.3.5",
-    "vite": "^8.3.6",
-    "vitest": "^5.1.2"
+    "concurrently": "^9.2.1"
   },
-  "overrides": {
-    "eslint": {
-      "cross-spawn": "7.1.2"
-    },
-    "@firebase/firestore": {
-      "@grpc/grpc-js": "1.13.7"
-    }
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }

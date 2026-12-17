@@ -1,292 +1,309 @@
+# UIT S3T Lab 5 — Homework 1
+**Student:** Âu Gia Phúc · **Student ID:** 24521368
 
-# Lab 5 · React
+This cumulative submission preserves the supplied HW1 source and its three 60 FPS synthetic MP4s. Homework 2 adds Evidence Copilot; Homework 3 adds authenticated two-room chat. These are academic prototypes, not evidence of misconduct or innocence.
 
-React + Vite + React Router v7
+## Quick start (Windows PowerShell)
 
-## Exercise 0.1 · Pure useReducer and Split Context
-
-Open `/dashboard` to view **#JusticeForHimassTanVuu**. The dashboard starts in dark mode with Reels selected. Use the theme button to switch between dark and light, and use Evidence, Reels, or Chat to change the active section.
-
-- `appReducer` returns new state for `TOGGLE_THEME` and `SET_ACTIVE_TAB` and returns the original state for unknown actions. `SET_ACTIVE_TAB` takes the section ID in `action.payload`.
-- `AppProvider` uses `useReducer` and exposes state and dispatch through `AppStateContext` and `AppDispatchContext`. Consumers use `useAppState` and `useAppDispatch`.
-- A theme-dependent effect sets `document.documentElement.dataset.theme`. `ThemeToggle` consumes only dispatch, and the CSS keyed to that attribute shows the appropriate button label.
-- App state contains `theme` and `activeTab`. Pagination belongs in the component that owns the paginated content.
-
-Run the reducer tests, lint, and production build with `npm test`, `npm run lint`, and `npm run build`.
-
-## Exercise 0.2 · Zero-Effect Pagination and Container Queries
-
-Run `npm run dev`, open `/dashboard`, and select **Evidence**. The section has 19 synthetic demo records with six per page. **Previous** is disabled on page 1, and **Next** is disabled on page 4, which shows the final record. Use Tab to reach the pagination buttons and Enter or Space to activate them. A polite live region announces the page number.
-
-`EvidenceSection` owns the requested page. The page bounds and the visible slice are calculated during render. If the data shrinks, the displayed page clamps to the new last page. An empty dataset shows a message and page 1 of 1 with both controls disabled. Opening Evidence again starts at page 1.
-
-Resize the viewport or the Evidence container to check its layout. The grid shows one column below 32rem of container width, two from 32rem, and three from 48rem. Toggle the theme and check that the cards and pagination remain readable.
-
-### Verify render isolation in React DevTools
-
-1. Open the development app, select **Evidence**, and start a recording in the React DevTools **Profiler** tab.
-2. Click **Next**, then **Previous**. Stop recording.
-3. Select the pagination commits in the flamegraph. `EvidenceSection` and its descendants render. `ThemeToggle` should appear greyed out if visible in the tree.
-
-Run `npm test` for the pagination and reducer tests.
-
-## Exercise 1.1 · Vertical Reels and IntersectionObserver
-
-Run `npm run dev` and open `/dashboard` → **Reels**. Scroll or swipe in the feed. With the feed focused, use Up, Down, Page Up, or Page Down. Each reel snaps to the top of the feed. A shared observer starts muted playback at 75% visibility and pauses the outgoing reel. Leaving Reels disconnects the observer and pauses its videos.
-
-The three portrait WebM files in `public/reels/` are original, silent, geometric animations generated with Canvas and encoded as VP8. Vite serves them locally. They are synthetic playback fixtures. Exercise 1.2 adds the persistent **Endorse** count.
-
-Use Tab to reach the Play or Pause and Endorse buttons, then press Enter or Space. Enable reduced motion in your browser or operating system to disable the caption marquee. To check autoplay and cleanup, scroll rapidly to the last reel, scroll back, and switch to Evidence or Chat while a reel is playing. Run `npm test` for visibility threshold, race, and cleanup coverage.
-
-## Lab 5 Exercise 1.2 · Express, Mongoose, and MongoDB
-
-Each `Reel` has a MongoDB ObjectId, a unique slug matching a demo fixture, a title, description, video filename, and an endorsement count that defaults to zero.
-
-### Start the temporary demo in PowerShell
+Open this extracted directory in VS Code. Use Node.js 24 and npm 11 or newer.
 
 ```powershell
-npm ci
-npm run demo
+npm.cmd ci --ignore-scripts
+if (!(Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
+if (!(Test-Path frontend/.env)) { Copy-Item frontend/.env.example frontend/.env }
+code backend/.env
 ```
 
-Open the dashboard URL printed by the command. It starts an isolated MongoDB process, seeds three demo reels, and starts both Express and Vite. It uses a temporary database even if `MONGODB_URI` is configured. Counts survive page refreshes during that run and reset the next time you start the demo. Press Ctrl+C to stop it.
-
-The first run downloads and caches the MongoDB binary. On Windows x64 the download is about 772 MiB. Future runs reuse the cached binary. If you already have a compatible MongoDB 8.0.38 executable, you can point the demo at it:
+Privately set the already configured Atlas MONGODB_URI in backend/.env. Never copy credentials into source or chat. The example comments do not provide any working credentials.
 
 ```powershell
-$env:MONGOMS_SYSTEM_BINARY = 'C:\path\to\mongod.exe'
-npm run demo
+$env:NODE_ENV = "development"
+npm.cmd run seed --workspace backend
+npm.cmd run demo:hw1
 ```
 
-### Use a persistent MongoDB database
-
-Set `MONGODB_URI` in your environment or an ignored `.env` file. Use a URI with a database name and read/write access. `.env.example` shows the configuration format.
+Visit http://localhost:5173. The demo command enables isolated, development-only test votes; it does not fake community endorsements. If Atlas is unavailable, start `npm.cmd run dev` and choose Synthetic preview after the database error. The preview cannot persist votes.
 
 ```powershell
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-notepad .env
-npm run seed
-npm run server
+npm.cmd run typecheck
+npm.cmd test
+npm.cmd run build
 ```
 
-Run `npm run dev` in a second terminal. Vite proxies `/api` to the loopback backend at port `3001` by default. If you change `API_PORT` in `.env`, restart both processes. Repeat seeding preserves endorsement counts. To verify the production build locally, run `npm run build` and then `npm run preview` with the backend running.
+For real MongoDB integration tests, set MONGODB_TEST_URI privately to a different database whose name contains a distinct test/testing segment; use a replica set and least-privilege test user. The supplied tests reject an application database name. Do not run destructive tests against the app database. Four integration tests are skipped without such credentials.
 
-### API
+## Verification and limitations (18 December 2026)
 
-| Method and path | Result |
-| --- | --- |
-| `GET /api/reels` | Returns the seeded reel records and current counts |
-| `PATCH /api/v2/reels/:id/endorse` | Atomically increments the count by one and returns the full updated reel |
+- See `docs/FINAL_VERIFICATION.md` for current test counts and requirements.
+- Actual 3 MP4 files included, verified with FFprobe: H.264, 720×1280, 60/1 FPS, 600 frames each.
+- No Atlas, Firebase, or Pusher secrets are included.
+- No official raw handcam video, official ban log or per-frame recoil trace supplied. Synthetic clips and telemetry are clearly marked, not esports case verification.
+- The three Homework summary slides were available; Part 2 slides 30–32 detailed contracts were not. Additional fields/contracts are provisional.
+- **Security hold:** retain Mongoose 8 per rubric. Known critical dependency advisories remain. Do not deploy publicly until the security audit is clean or the instructor approves a compatible patched dependency architecture.
 
-Use the `_id` from the list. The PATCH requires no request body. An invalid ObjectId returns `400`, an unknown ObjectId returns `404`, and a database failure returns `503`.
+---
+
+## Historical HW1 development notes (from supplied source)
+
+# UIT S3T Lab 5 — Homework 1
+
+React/Vite/TypeScript frontend and Express 5/TypeScript API with Mongoose 8 models. The application includes a dark landing page, an API health check, and read-only reel routes. No real esports telemetry or evidence is included.
+
+## Prerequisites
+
+Install Node.js 20.19+ or 22.12+ and npm. MongoDB Atlas is required for reel routes; `/api/health` works without a database URI.
+
+## MongoDB Atlas setup (Windows PowerShell)
+
+1. Sign in to MongoDB Atlas and create a free cluster.
+2. In **Database Access**, create a database user and save its password securely. This is separate from your Atlas website login.
+3. In **Network Access**, add your current public IP address. Avoid allowing access from everywhere.
+4. In **Database > Connect > Drivers**, choose Node.js and copy the connection string.
+5. From this project directory, create local environment files:
+
+   ```powershell
+   Copy-Item backend\.env.example backend\.env
+   Copy-Item frontend\.env.example frontend\.env
+   notepad backend\.env
+   ```
+
+6. In `backend/.env`, replace `<db_username>`, `<db_password>`, `<cluster-host>`, and `<database>` with the corresponding connection string values. URL-encode special characters in the database password. Keep this URI only in the ignored local `.env` file. Never paste it into source code or commit it.
+7. Ensure the database user's permissions are limited to the application database.
+
+No Atlas credentials are required for type checks, builds, or health checks. If `MONGODB_URI` is unset or the connection fails, the API reports no credential details and remains available for health checks; data routes will return a server error until MongoDB is configured.
+
+## Install and run
 
 ```powershell
-$reel = (Invoke-RestMethod 'http://127.0.0.1:3001/api/reels')[0]
-Invoke-RestMethod -Method Patch "http://127.0.0.1:3001/api/v2/reels/$($reel._id)/endorse"
+cd C:\Users\ADMIN\lab5-fullstack
+npm.cmd install --cache .\.npm-cache
+npm.cmd run dev
 ```
 
-### Verify persistence
+Frontend: <http://localhost:5173>. API: <http://localhost:4000>. Health: <http://localhost:4000/api/health>.
 
-Open **Reels**, wait for a count to load, click **Endorse**, and confirm the count increases by one. Refresh and check that the updated count loads again. In persistent mode, you can also stop just the backend, reload, and check that the count is unavailable while video playback continues. Restart the backend and select **Retry endorsements**.
-
-`npm test` runs all tests, including the temporary MongoDB integration test. `npm run test:db` runs that test alone. To run it against a different MongoDB instance, set `MONGODB_TEST_URI` in the shell or in `.env` for `npm run test:db`. Use credentials allowed to create and drop the randomly named test database. The test checks concurrent increments, persistence across an API restart, and reseeding.
-
-## Lab 5 Exercise 2.1 · Pusher Channels and Firebase Auth
-
-Run `npm ci` and `npm run demo`, then open **Chat** on the printed dashboard URL. Missing live settings enable a labeled local demo with sample messages. Select a room and add a local message to preview the composer. Demo messages live only in the mounted Chat tab. Firebase sign-in is unavailable until a Firebase web app is configured. Exercise 2.2 connects the live composer to the authenticated API.
-
-### Configure the external services
-
-Copy `.env.example` to `.env` if you do not already have one. Fill in the public client values for the services you want to test and restart Vite or `npm run demo`.
-
-| Variable | Value |
-| --- | --- |
-| `VITE_PUSHER_KEY`, `VITE_PUSHER_CLUSTER` | Pusher Channels app key and cluster |
-| `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN` | `apiKey` and `authDomain` from your Firebase web app |
-| `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID` | `projectId` and `appId` from the same Firebase web app |
-
-Real `.env` files are Git-ignored. Vite exposes `VITE_` values to the browser. Keep Pusher server secrets and Firebase Admin credentials out of those variables and out of the repository.
-
-1. In Firebase Authentication, enable **Google** as a sign-in provider and authorize the hostname you use to open the app, such as `localhost` for your development project. Open Chat and verify Google sign-in, the signed-in status, and sign-out. [Firebase web authentication guide](https://firebase.google.com/docs/auth/web/google-signin) and [authorized-domain notes](https://firebase.google.com/docs/auth/faq-and-troubleshooting).
-2. With live settings configured, sign in and select **General** in Chat. Use the Pusher dashboard or a trusted test publisher to send an event named `chat-message` to `room-general`. Use a unique message ID for each event. Switch to Reels or Evidence within Chat to verify subscription changes. These Pusher channels are public demo channels. Send synthetic test data only. [Pusher Channels JavaScript guide](https://pusher.com/docs/channels/getting_started/javascript/).
-
-```json
-{ "_id": "000000000000000000000001", "senderName": "Demo publisher", "text": "Hello from Pusher", "createdAt": "2026-12-07T12:00:00.000Z" }
-```
-
-The Chat subscription effect depends only on the room ID. React's `useEffectEvent` delivers messages to the latest callback without reopening the connection on typing, message updates, or theme changes. Leaving the room or Chat unbinds the channel, unsubscribes, and disconnects.
-
-`npm run test:chat` runs the React lifecycle tests with mocked Pusher and Firebase SDKs. `npm test` also checks message IDs and the existing exercises. Headless Edge verified local Chat against the temporary MongoDB demo with both providers unconfigured. Live Pusher and Firebase verification requires your service configuration.
-
-## Lab 5 Exercise 2.2 · Change Streams and token-verified Chat
-
-### Local demo
+## Verify
 
 ```powershell
-npm ci
-npm run demo
+npm.cmd run typecheck
+npm.cmd test --workspace backend
+npm.cmd run build
+npm.cmd audit --cache .\.npm-cache
 ```
 
-Open **Dashboard → Chat** on the printed URL. The demo now starts a one-member MongoDB replica set using the same cached MongoDB 8.0.38 binary. It needs no separate MongoDB service and data resets when the demo restarts. If the client or server live settings are missing, the composer works locally and sends no message requests. Locally added messages stay in that Chat mount.
+Optional synthetic development fixtures only: with `NODE_ENV=development` and a configured `backend/.env`, run `npm.cmd run seed --workspace backend`. Fixtures are explicitly labeled synthetic and contain no esports evidence.
 
-### Live setup
+## Current API contract (provisional)
 
-1. Configure the Firebase web app and Pusher client settings from Exercise 2.1. Use the same Firebase project and Pusher app on the server and client.
-2. In the Git-ignored `.env`, set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and `FIREBASE_PRIVATE_KEY` from the Firebase Admin service account. A quoted PEM value can use literal `\n` sequences between lines. Set `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, and `PUSHER_CLUSTER` from the Pusher Channels app. Keep these server values out of all `VITE_` variables. Live verification rejects Firebase Auth emulator configuration. [Firebase Admin token verification](https://firebase.google.com/docs/auth/admin/verify-id-tokens).
-3. Restart `npm run demo` to test live services with the temporary database. For durable data, use `MONGODB_URI` with a replica set or sharded cluster, then follow the existing `npm run seed`, `npm run server`, and `npm run dev` workflow. Use HTTPS for live deployment. [MongoDB Change Streams requirements](https://www.mongodb.com/docs/manual/changestreams/).
+- `GET /api/v2/reels?limit=20&page=1` returns `{ items, page, limit, total }`.
+- `GET /api/v2/reels/:id` returns `{ item }`, 400 for malformed IDs, 404 for missing reels.
 
-| Method and path | Result |
-| --- | --- |
-| `GET /api/v2/chat/status` | Reports whether server-side Chat is configured |
-| `GET /api/v2/rooms/:roomId/messages` | Loads up to 50 recent messages in the requested room |
-| `POST /api/v2/rooms/:roomId/messages` | Saves a JSON body containing `text` and returns the inserted message |
+The read and endorsement response shapes are provisional until the teacher's code contract is available. WebMCP and real-time chat are out of scope.
 
-Both message routes require `Authorization: Bearer <Firebase ID token>`. The allowed rooms are `general`, `reels`, and `evidence`. Text is trimmed and limited to 500 characters. The server verifies tokens and revocation through Firebase Admin and derives the sender from verified claims. The role defaults to `member` unless a trusted custom claim sets `role: "admin"`. The API returns `401` for missing or invalid tokens and `404` for unknown rooms.
+## Reel feed and endorsement
 
-The watcher broadcasts inserts only. It sends `chat-message` to `room-${roomId}` with `_id`, `text`, `senderName`, and `createdAt`. These are public Pusher channels. Keep test messages synthetic and non-sensitive. The client merges API and event results by MongoDB ID and refreshes room history after a subscription succeeds.
+The frontend displays a vertical scroll-snap feed, source/verification labels, telemetry HUD, and player/stage filters. Offline synthetic preview is development-only and its endorsements remain disabled. Database-backed synthetic fixtures use the existing local video demos. No genuine video or verified esports source data has been supplied.
 
-The watcher retains its resume token in memory while the process runs. Run one watcher-enabled API process for a given deployment. A process restart or expired oplog can interrupt event delivery. Saved messages remain available through room history.
+Read endpoints are `GET /api/v2/reels?limit=20&page=1` and `GET /api/v2/reels/:id`. The provisional endorsement endpoint is `PATCH /api/v2/reels/:id/endorse` with JSON `{ "voterHash": "<64 hex characters>" }`. It creates a unique signature and increments the reel count inside a MongoDB transaction. MongoDB Atlas must support transactions (replica set). The client-generated browser hash is mutable and is not authenticated identity; do not interpret it as verified unique-human support. All API details remain provisional until the teacher supplies the Slide 30 code contract.
 
-### Verify
+Use a replica-set test database to run opt-in integration checks:
 
-For a live check, open two browser sessions with valid Google sign-in. Select the same room in each, send a synthetic message, and check that each session displays it once. Switch one session to another room and send again. The other room should receive nothing. Refresh the original room to check history. In a signed-out session, verify that the composer requires sign-in.
+```powershell
+$env:MONGODB_TEST_URI = "<test database URI>"
+npm.cmd test --workspace backend
+Remove-Item Env:MONGODB_TEST_URI
+```
 
-`npm test` includes controlled Firebase/Pusher mocks and a real temporary replica-set test for insert events, room isolation, retry, and cleanup. `npm run test:db` runs the MongoDB integration suites. The Chat suite always uses its own temporary replica set.
+Sanitized connection diagnostics (run from project root; reads existing `backend/.env` via workspace cwd):
 
-Headless Edge verified the credential-free demo separately from the authenticated browser flow. The authenticated check used mocked Firebase/Pusher services and real Express and MongoDB. Live external-service delivery and token verification require the configuration above.
+```powershell
+npm.cmd run diagnose-db --workspace backend
+```
 
-## Lab 5 Exercise 3.1 · Browser WebMCP Evidence search
+The diagnostic prints a category and error code only, never connection credentials or raw error messages.
 
-Run `npm run demo`, open the printed Dashboard URL, and select **Evidence**. That tab owns the `searchEvidenceClips` tool. It searches all existing synthetic Evidence fixtures by exact player alias, ignoring case and surrounding whitespace. The response is `{ synthetic: true, clips: [...] }`, with only the existing IDs, player aliases, titles, and descriptions. The tool is read-only and leaves the registry when you leave Evidence.
+### Repair an Atlas password locally
 
-### WebMCP API compatibility
+If the sanitized diagnostic reports `authentication-rejected` (including Atlas code 8000 with an authentication message), reset the database user password in Atlas under **Security > Database Access > Edit user > Edit Password**. Do not change the IP access list. Then run this command from the project root; PowerShell prompts without echoing the password, URL-encodes it, sets `authSource=admin`, and changes only the `MONGODB_URI` line in `backend/.env`:
 
-| Instructor example | Browser implementation |
-| --- | --- |
-| `navigator.modelContext.registerTool(tool)` | Uses `document.modelContext` when available and falls back to `navigator.modelContext`. |
-| `parameters` | Declares the required string `player` using the tool's JSON Schema in `inputSchema`. |
-| `readOnlyHint: true` | Sets `annotations.readOnlyHint: true`. |
-| `unregisterTool(name)` | Calls the legacy method where present. The current registration receives an `AbortSignal` that React aborts during cleanup. |
+```powershell
+.\scripts\setup-atlas-password.ps1
+```
 
-These spellings follow the current WebMCP Community Group draft. Evidence browsing and pagination work when neither API is available. The extension-free app uses no polyfill. [WebMCP draft](https://webmachinelearning.github.io/webmcp/), [Chrome WebMCP API changes](https://developer.chrome.com/docs/ai/webmcp/updates).
+Verify using the sanitized diagnostic:
 
-### Verify the tool
+```powershell
+npm.cmd run diagnose-db --workspace backend
+```
 
-- `npm test` includes mocked Navigator and Document APIs. The tests cover filtering, read-only output, re-rendering, StrictMode, and cleanup.
-- For a native check in an installed compatible Chromium browser, use its optional **WebMCP for testing** flag if the API is disabled by default. Open **Evidence**, then use the console without installing an extension. [Chrome WebMCP setup](https://developer.chrome.com/docs/ai/webmcp).
+The diagnostic distinguishes credential rejection from other Atlas code 8000 errors based on server error details, but displays only the category and code. If the result remains `atlas-server-rejected-auth-or-options`, verify the Atlas database username, cluster URI copied from **Database > Connect > Drivers**, supported connection options, and database user's role. Keep the network allowlist restricted to the current IP.
 
-  ```js
-  const context = document.modelContext;
-  const tool = (await context.getTools()).find(({ name }) => name === "searchEvidenceClips");
-  const result = await context.executeTool(tool, { player: "Demo Player A" });
-  typeof result === "string" ? JSON.parse(result) : result;
-  ```
+### Secure local setup helper
 
-  The response contains five synthetic clips. Switch to Reels or Chat and run `await context.getTools()` again to check that the Evidence tool was removed.
+Run from the project root:
 
-## Lab 5 Exercise 3.2 · Human confirmation and agent discovery
+```powershell
+.\scripts\setup-atlas-password.ps1
+npm.cmd run diagnose-db --workspace backend
+```
 
-Run `npm run demo` and open the printed Dashboard URL. The app serves the tool descriptions, schemas, API routes, and agent policies at `/llms.txt`. There is no application-level rate limiter. The existing API limits on message length and history size still apply.
+The helper accepts an optional `-TargetEnvFile` parameter for automated tests. The default target is `backend/.env`. Its synthetic regression harness can be run with:
 
-`searchEvidenceClips` remains read-only on the **Evidence** tab. On **Chat**, `sendSupportMessage` accepts `{ "roomId": "general", "message": "Example support message" }`. The allowed rooms are `general`, `reels`, and `evidence`. With live Chat and a signed-in Firebase user, the tool uses the invocation's `requestUserInteraction` callback to show the exact room ID and the message it will send. It trims surrounding whitespace once, before showing the confirmation. Approval is required before obtaining an ID token or calling the existing authenticated POST route. Cancellation or rejection prevents submission. Agents should stop if approval is unavailable.
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-atlas-password-setup.ps1
+```
 
-The earlier WebMCP proposal included `requestUserInteraction` on the execution client. The current draft supplies an execution signal and has no such method. The tool can register through either API and reports `confirmation_unavailable` on invocations that lack the method. The consequential annotation is metadata. Manual Chat and the credential-free demo remain available. [Earlier proposal](https://webmachinelearning.github.io/webmcp/docs/proposal.html#agent), [current draft](https://webmachinelearning.github.io/webmcp/#tool-execute-callback-options-dictionary).
+## Homework 1 completion status and demo walkthrough
 
-The Chat composer uses a CSS Module for layout, prefixed Tailwind utilities for the send button, and a Lucide icon beside the text label. Tailwind's global reset is excluded. The project retains React 19. The starting code contained neither styled-components nor phosphor-react.
+### Demo walkthrough
 
-### Verify
+1. Start the API and Vite app with `npm.cmd run dev`.
+2. Confirm `API CONNECTED`, then use the Player and Stage selectors to filter API reels.
+3. Scroll inside the feed: cards snap vertically; video sources, if supplied, attempt muted playback only while the card is at least 65% visible.
+4. Read each card's telemetry and source/verification labels. Real source data has not been supplied, so only clearly labeled demo data should be used for a presentation.
+5. To see offline fixtures, stop the API and use **Synthetic preview** in a development build. Fixtures are not verified and endorsement is disabled.
+6. With a replica-set MongoDB test database, use the isolated integration-test command below to demonstrate atomic endorsements and duplicate handling.
 
-1. Visit the demo's `/llms.txt` URL and confirm both tool names and their security policies appear.
-2. In a browser with the native WebMCP preview enabled, open **Evidence** and verify `searchEvidenceClips` still works. Switch to **Chat** and discover `sendSupportMessage`. With the current Document API, invoking it reports `confirmation_unavailable` and sends no Chat POST. Leaving Chat unregisters it.
-3. Run `npm run test:chat` to verify approval, rejection, cancelled execution, and missing consent or authentication with controlled mocks. Live Firebase and Pusher verification requires the credentials documented in Exercise 2.2.
+### Seed and integration safety
 
-## Lab 4 exercises
+The seed is restricted to `NODE_ENV=development`, uses insert-only upserts, and never deletes records. The integration suite requires `MONGODB_TEST_URI` to use a database name containing `test` or `testing`; it creates and removes only its uniquely identified synthetic fixture and related signatures. Do not point this variable at the application database.
 
-### Exercise 1.1 - Performance & Resiliency
-- React.lazy()
-- Suspense
-- Skeleton Loading
-- Route-level Code Splitting
+```powershell
+$env:NODE_ENV = 'development'
+npm.cmd run seed --workspace backend
+$env:MONGODB_TEST_URI = 'mongodb+srv://<test-user>:<encoded-test-password>@<cluster>/<lab5_test>?retryWrites=true&w=majority&authSource=admin'
+npm.cmd test --workspace backend
+Remove-Item Env:MONGODB_TEST_URI
+```
 
-[View Exercise 1.1](src/exercises/exercise-1.1/README.md)
+The successful Atlas diagnostic `category=uri-structure code=valid authSource=admin` and `category=connected code=0` is user-provided local verification. It is not an integration-test result from this workspace.
 
-### Exercise 1.2 - React Router v7
-- Routes and Route
-- Declarative Routing
-- Element Prop Syntax
+### Current submission blockers
 
-[View Exercise 1.2](src/exercises/exercise-1.2/README.md)
+- Teacher's Part 2 Slide 30 API contract is not available; endpoint shapes and browser hash identity are provisional.
+- Verified esports evidence and source media were not provided. Synthetic fixtures are not evidence.
+- No FFmpeg/ffprobe was installed, so no 60fps media was generated or verified.
+- Browser binaries are present, but automated browser-driving tooling is not installed; playback, snap behavior, keyboard flow, responsive breakpoints, and WCAG 2.2 AA have not had an end-to-end/manual audit.
+- MongoDB integration tests are prepared but were skipped here because a separate `MONGODB_TEST_URI` was not supplied.
+- `npm audit` reports two critical MongoDB driver findings under the required Mongoose 8 line. No force or major upgrade was applied; do not publicly deploy until resolved.
 
-### Exercise 1.2.1 - Layout Architecture
-- Nested Routes
-- Outlet
-- NavLink
-- Active Link Styling
+### Actual verification in this run
 
-[View Exercise 1.2.1](src/exercises/exercise-1.2.1/README.md)
+- `npm.cmd install --cache .\\.npm-cache`: up to date; audit reports 2 critical vulnerabilities.
+- TypeScript: passed for both workspaces.
+- Unit/mock tests: backend 12 passed; 3 integration tests skipped; frontend 1 passed.
+- Production builds: backend and frontend passed.
+- Git ignore: `git check-ignore backend/.env .npm-cache` returned both paths.
 
-### Exercise 1.2.2 - Master-Detail View
-- CSS Grid
-- useParams()
-- Dynamic Person Details
-- 404 Handling
+## Synthetic video generation and database update
 
-[View Exercise 1.2.2](src/exercises/exercise-1.2.2/README.md)
+A local generator/validator is prepared at `scripts/generate-synthetic-videos.ps1`. Run it in Windows PowerShell after FFmpeg and FFprobe are accessible; it creates three 10-second, 720x1280, H.264 MP4 files at 60 fps in `frontend/public/videos/`, with animated test patterns, a moving box, a visible `SYNTHETIC DEMO` watermark and frame counter. It validates codec, dimensions, average frame rate and duration using FFprobe and stops on mismatch.
 
-### Exercise 1.3 - Validation Anti-Patterns
-- InputField
-- SimpleForm
-- Controlled Components
-- Derived State Validation
-- Avoiding useEffect Chains
+```powershell
+cd C:\Users\ADMIN\lab5-fullstack
+.\scripts\generate-synthetic-videos.ps1
+```
 
-[View Exercise 1.3](src/exercises/exercise-1.3/README.md)
+After it reports all three verified outputs, update only the matching synthetic seed fixtures and start the app:
 
-## Project Structure
+```powershell
+$env:NODE_ENV = 'development'
+npm.cmd run seed --workspace backend
+npm.cmd run dev
+```
 
-- src/components - Shared React components
-- src/pages - Application pages
-- src/data - Sample data
-- src/exercises - Documentation for each exercise
-- src/App.jsx - React Router configuration
-- src/App.css - Application styling
+The seed checks every video file exists before connecting to MongoDB. It matches only exact synthetic fixture title/source pairs, updates only `videoUrl` for existing records, preserves IDs and endorsement counts, inserts missing demo records, and deletes nothing. No actual videos were generated in the current agent environment because the Winget install path is inaccessible to this sandbox; `frontend/public/videos/` remains empty. FFprobe results are therefore pending local execution.
 
-## Installation
+### Corrected FFmpeg script
 
-Install dependencies:
+The video generator now has one quoted `SYNTHETIC DEMO` drawtext watermark instead of multiple drawtext expressions, passes `-vf` as one explicit argv item, and writes to a temporary partial MP4. It publishes each target file only after FFprobe validates H.264, yuv420p, 720x1280, 60/1 fps, 600 frames, and ~10-second duration. On failure it removes the partial file and leaves any prior verified video intact.
 
-    npm install
+Run locally (where Winget-installed executables are accessible):
 
-Start the development server:
+```powershell
+cd C:\Users\ADMIN\lab5-fullstack
+.\scripts\generate-synthetic-videos.ps1
+$env:NODE_ENV = 'development'
+npm.cmd run seed --workspace backend
+npm.cmd run dev
+```
 
-    npm run dev
+The current sandbox could parse but not execute the script because access to the Winget install directory was denied. No files were generated in this run; local generation and FFprobe output remain required before seed update.
 
-Build for production:
+### Robust watermark overlay generation
 
-    npm run build
+The generator now creates a per-clip watermark PNG with Windows `System.Drawing`, then overlays that looping PNG onto `testsrc2`. The FFmpeg filter uses only the image overlay graph; it contains no drawtext filter. The script validates each partial MP4 with FFprobe before moving it over the final filename, and cleans partials on error. A previous valid final is left alone if generation fails.
 
-## Demo Routes
+Run locally using the already installed FFmpeg/FFprobe:
 
-| Exercise | Route |
-|---|---|
-| 0.1 | /dashboard |
-| 0.2 | /dashboard → Evidence |
-| Lab 5 1.1 | /dashboard → Reels |
-| Lab 5 1.2 | /dashboard → Reels → Endorse |
-| Lab 5 2.1 | /dashboard → Chat |
-| Lab 5 2.2 | /dashboard → Chat → Send message |
-| Lab 5 3.1 | /dashboard → Evidence → WebMCP |
-| Lab 5 3.2 | /dashboard → Chat → WebMCP, /llms.txt |
-| Lab 4 1.1 | /people/1 |
-| 1.2 | / |
-| 1.2.1 | /people |
-| 1.2.2 | /people/1 |
-| 1.3 | /form |
+```powershell
+cd C:\Users\ADMIN\lab5-fullstack
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\generate-synthetic-videos.ps1
+$env:NODE_ENV = 'development'
+npm.cmd run seed --workspace backend
+npm.cmd run dev
+```
 
-## Technologies
+The current sandbox can parse the script but cannot access the Winget executable directory, so generated file and FFprobe results remain pending local execution.
 
-- React
-- Vite
-- React Router v7
-- JavaScript JSX
-- CSS Grid
+## Latest media / database verification correction
+
+Three nonempty MP4 files are now present and Vite returned HTTP 200 with `video/mp4` for all three seed URLs. Their `ftyp` signatures and byte lengths were observed. FFprobe could not be executed inside the sandbox, so codec, actual FPS, duration, and resolution remain unverified here. The generator validates these properties locally and skips a final video if FFprobe says it is already valid.
+
+The compiled seed passed its missing/empty-file preflight and started connecting, but hung without a sanitized result and was interrupted. Do not infer that seeding succeeded. Its safe exact-match update behavior preserves existing IDs and endorsement counts. User's earlier successful Atlas ping is separately recorded as user-provided evidence.
+
+## Latest Homework 1 local verification (2026-12-18)
+
+Use the one-command verifier from this project directory:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\finish-homework-1.ps1
+```
+
+It reuses only an already healthy service on ports 4000/5173, reports listener PID/process name, never stops an unexpected process, and keeps its transient helper files and startup logs under the ignored `.local-verification/` directory. The frontend is started with the workspace Vite CLI using `preview --configLoader runner` from `frontend/`; there is no `preview` npm script. A distinct `lab5_integration_test_*` URI is derived in memory from the effective `MONGODB_URI`; it is never printed or persisted. Integration tests require a replica-set/transaction and write-access preflight against that distinct database.
+
+The prior user-run acceptance report recorded PASS 13 / FAIL 6 / SKIPPED 1 / BLOCKED 1. It confirmed the three existing MP4s with FFprobe, Atlas connectivity and development seeding, unit tests, type checks, builds, API health, and a reels page. Its failed frontend and URL checks were traced to an npm `preview` script that does not exist.
+
+The later Codex verification run recorded PASS 12 / FAIL 2 / SKIPPED 3 / BLOCKED 3. Unit tests, TypeScript, both production builds, reuse of the healthy API, health/reels endpoints, Vite preview readiness, and all three ranged video responses passed. The video responses were HTTP 206 with `video/mp4`, matching total file sizes and bytes read. FFmpeg/FFprobe were unavailable in this environment, so the valid files were not regenerated and metadata was not re-probed in that run. MongoDB URI structure passed but the network connection did not complete in the sandbox; seed and isolated integration tests were skipped. Browser playback automation is unavailable; the browser-open attempt was blocked in this session.
+
+The audit still reports two critical package entries (`mongodb` and the `mongoose` transitive aggregate). The locked tree is `mongodb@6.20.0`, `mongoose@8.24.15` (declares `mongodb: ~6.20.0`), and `express@5.3.0`. The critical SRV advisory is patched in MongoDB driver 7.8.0, outside Mongoose 8's declared driver range; npm reports no compatible automatic fix. No forced or breaking upgrade was applied. See the sanitized local report and advisory detail in `docs/HOMEWORK_1_LOCAL_VERIFICATION.md` and `AI_FAILURE_AUDIT.md`.
+
+The browser voter hash and endpoint response shape remain provisional pending the teacher's Slide 30 contract. No genuine raw esports evidence has been supplied; all generated media and telemetry are synthetic demos.
+
+## Latest local video and synthetic test-vote behavior
+
+The seeded `videoUrl` values are site-root paths such as `/videos/stage-synthetic-60fps.mp4`; the frontend resolves them against its own origin (`http://localhost:5173`), not the API host. Visible play/pause controls and an accessible playback error are shown over each video. IntersectionObserver still attempts muted autoplay for the active card and pauses off-screen cards. Three existing videos were left unchanged; the latest HTTP range check returned 206 `video/mp4` for each.
+
+Database-backed synthetic fixtures are separate from offline preview fixtures. Offline preview remains non-persistent and endorsements stay disabled. To demonstrate local database test votes, set both server and Vite flags before starting the app:
+
+```powershell
+$env:NODE_ENV='development'
+$env:ENABLE_SYNTHETIC_TEST_ENDORSEMENTS='true'
+$env:VITE_ENABLE_SYNTHETIC_TEST_ENDORSEMENTS='true'
+npm.cmd run dev
+```
+
+Restart the app without those flags to disable the feature. It also requires the API health feature flag, which is false outside `NODE_ENV=development`. Test votes use `synthetic_test_endorsements` with a unique `{ reelId, voterHash }` index and are never included in `AppealSignature` or `Reel.endorseCount`; the UI labels them as test-only and not community support. The endpoint is provisional pending the teacher's Slide 30 contract. Do not enable for production.
+## Final verification update — 2026-12-18
+
+Final offline run: backend 16 passed, 4 isolated MongoDB integration tests skipped; frontend 4 passed. Both workspace TypeScript checks and production builds passed. Live GET requests confirmed all three synthetic database records and their video paths; Vite served each as HTTP 206 `video/mp4` with readable ranged bytes. API health returned `ok`; the running service reports the local test-endorsement feature disabled. The existing MP4s and `backend/.env` were not modified.
+
+An isolated database URI was derived in memory from local configuration and the integration test attempt timed out during MongoDB setup in this execution environment. The integration assertions therefore did not run; no operation was redirected to the application database. Browser playback state also remains unverified because the environment blocked the isolated Chrome launch. See `docs/HOMEWORK_1_TEST_REPORT.md` for details.
+## One-command local demo
+
+From the project root, run:
+
+```powershell
+npm.cmd run demo:hw1
+```
+
+The runner sets the local development and test-vote flags in memory, checks ports 4000 and 5173, reuses only matching services with the expected capability status, and starts missing services. It stops a stale process only when its command line matches this workspace or the port responds with the exact Lab 5 service health fingerprint. It never stops an unidentified listener. MongoDB readiness, API/reels readiness, and Vite capability agreement are reported without printing connection details. The browser opens at `http://localhost:5173`; press Ctrl+C to stop services started by the runner. A service that was already healthy remains running.
+
+To safely exercise the runner's environment propagation and process-ownership checks without starting services, use `node scripts/demo-hw1.mjs --self-test`.
+## Runtime fix verification — 2026-12-18
+
+Run `npm.cmd run demo:hw1` from the project root. The runner sets development/test flags in memory, checks port listeners using `netstat` on Windows, safely recognizes stale Lab 5 services, compiles the backend before startup, verifies the Vite capability endpoint and API health, then opens the local page. It does not print or edit `MONGODB_URI`.
+
+The runtime investigation found that Vite had the frontend test flag but an older API process had the feature disabled. The runner replaced that stale Lab 5 API process and started the compiled backend with the feature enabled. Fresh Vite and API health checks both reported the test feature enabled. In this Codex environment, MongoDB remained disconnected, so the UI correctly keeps test-vote controls disabled until database readiness is true. Browser launch was blocked here; playback was not re-observed.
+
+Video lifecycle setup now restores the source after StrictMode development cleanup/remount. Playback errors distinguish autoplay policy, abort/cleanup races, unsupported media, and decode/network errors. No video was regenerated.
