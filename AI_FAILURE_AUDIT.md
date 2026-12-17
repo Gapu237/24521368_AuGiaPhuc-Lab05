@@ -306,3 +306,5 @@ Actual failures and blocked checks from `scripts/finish-homework-1.ps1` (sanitiz
 - Integration assertion incorrectly expected zero after a prior test incremented community count. Changed to compare count before and after synthetic vote. Real integration remains skipped.
 - Community API originally permitted direct endorsement of synthetic fixtures despite disabled UI. Update filter excludes synthetic fixtures in dev/production, retaining isolated test execution.
 - HW2 initial TypeScript check failed TS2556 due to spreading a union of tool function argument tuples. Replaced with explicit typed Tool interface and verified typecheck.
+- HW3 initial TypeScript check failed TS2345 because Firebase token may omit name. Guard now uses optional unknown name and safely normalizes it. Verified typecheck.
+- Network and service account runtime tests cannot be represented as passed; use the real verification checklist.

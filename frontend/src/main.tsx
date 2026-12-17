@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
+import { Chat } from './chat/Chat';
 import { Copilot } from './webmcp/Copilot';
 import { resolveMediaUrl } from './mediaUrl';
 import { classifyPlayFailure, isLocalSyntheticTestModeEnabled, playFailureMessage, prepareVideoElement, releaseVideoElement } from './videoPlayback';
@@ -122,8 +123,8 @@ function FeedCard({ reel, apiUrl, testMode, onEndorsed, onTestEndorsed }: { reel
 }
 
 function App() {
-  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000';
-  const [view, setView] = useState<'reels' | 'copilot'>('reels');
+  const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:4000' : window.location.origin);
+  const [view, setView] = useState<'reels' | 'copilot' | 'chat'>('reels');
   const [reels, setReels] = useState<Reel[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -181,7 +182,7 @@ function App() {
   const stagesShown = demoActive ? [...new Set(synthetic.map((reel) => reel.tournamentStage))] : stages;
 
   return <main className="app"><header className="topbar"><a className="brand" href="#top" aria-label="Justice for Himass Tan Vuu home">J<span>·</span>H</a><div><p className="eyebrow">COMMUNITY TELEMETRY PROJECT</p><h1 id="top">#JusticeForHimassTanVuu</h1></div><span className={`api-pill ${apiOnline ? 'is-online' : ''}`} role="status">{apiOnline ? 'API CONNECTED' : loading ? 'CONNECTING' : 'API OFFLINE'}</span></header>
-    <nav className="app-nav" aria-label="Homework views"><button aria-pressed={view === 'reels'} onClick={() => setView('reels')}>HW1 Reels</button><button aria-pressed={view === 'copilot'} onClick={() => setView('copilot')}>HW2 Copilot</button></nav>{view === 'copilot' ? <Copilot apiUrl={apiUrl} /> : <><section className="controls" aria-label="Filter reels"><label>Player <select value={player} onChange={(event) => setPlayer(event.target.value as 'all' | PlayerTag)}><option value="all">All players</option><option value="Himass">Himass</option><option value="TanVuu">TanVuu</option></select></label><label>Stage <select value={stage} onChange={(event) => setStage(event.target.value)}><option value="all">All stages</option>{stagesShown.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>{import.meta.env.DEV && <button type="button" className="demo-toggle" aria-pressed={demo} onClick={() => setDemo((value) => !value)}>Synthetic preview {demo ? 'on' : 'off'}</button>}{backendTestMode && <span className="test-mode-pill" role="status">LOCAL TEST VOTES · NOT SUPPORT</span>}{import.meta.env.DEV && import.meta.env.VITE_ENABLE_SYNTHETIC_TEST_ENDORSEMENTS === 'true' && !backendTestMode && <span className="test-mode-warning" role="status">Local test mode unavailable: confirm dev flags and MongoDB connection.</span>}</section>
+    <nav className="app-nav" aria-label="Homework views"><button aria-pressed={view === 'reels'} onClick={() => setView('reels')}>HW1 Reels</button><button aria-pressed={view === 'copilot'} onClick={() => setView('copilot')}>HW2 Copilot</button><button aria-pressed={view === 'chat'} onClick={() => setView('chat')}>HW3 Chat</button></nav>{view === 'chat' ? <Chat apiUrl={apiUrl} /> : view === 'copilot' ? <Copilot apiUrl={apiUrl} /> : <><section className="controls" aria-label="Filter reels"><label>Player <select value={player} onChange={(event) => setPlayer(event.target.value as 'all' | PlayerTag)}><option value="all">All players</option><option value="Himass">Himass</option><option value="TanVuu">TanVuu</option></select></label><label>Stage <select value={stage} onChange={(event) => setStage(event.target.value)}><option value="all">All stages</option>{stagesShown.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>{import.meta.env.DEV && <button type="button" className="demo-toggle" aria-pressed={demo} onClick={() => setDemo((value) => !value)}>Synthetic preview {demo ? 'on' : 'off'}</button>}{backendTestMode && <span className="test-mode-pill" role="status">LOCAL TEST VOTES · NOT SUPPORT</span>}{import.meta.env.DEV && import.meta.env.VITE_ENABLE_SYNTHETIC_TEST_ENDORSEMENTS === 'true' && !backendTestMode && <span className="test-mode-warning" role="status">Local test mode unavailable: confirm dev flags and MongoDB connection.</span>}</section>
     {loading && <p className="state" role="status">Loading reels...</p>}{error && <section className="state error" role="alert"><h2>Reels unavailable</h2><p>{error}</p><p>Verified source material has not been supplied. No real match data is shown.</p></section>}
     {!loading && !error && filtered.length === 0 && !demoActive && <p className="state">No reels match these filters.</p>}
     {demoActive && <p className="demo-banner" role="status">DEVELOPMENT PREVIEW — all cards below are synthetic, unverified fixtures. Endorsements are disabled.</p>}

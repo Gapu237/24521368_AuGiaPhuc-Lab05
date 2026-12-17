@@ -1,4 +1,4 @@
-# UIT S3T Lab 5 — Homework 2
+# UIT S3T Lab 5 — Homework 3
 **Student:** Âu Gia Phúc · **Student ID:** 24521368
 
 This cumulative submission preserves the supplied HW1 source and its three 60 FPS synthetic MP4s. Homework 2 adds Evidence Copilot; Homework 3 adds authenticated two-room chat. These are academic prototypes, not evidence of misconduct or innocence.
@@ -49,6 +49,22 @@ Select **HW2 Copilot** at the top. Choose a database-backed reel. The manual int
 For a native WebMCP demonstration, use a compatible Chromium browser with the WebMCP experiment enabled (availability varies). Select HW2 Copilot, then inspect tool discovery through a WebMCP-capable browser assistant. The app supports both the assignment's legacy `navigator.modelContext` API and the newer `document.modelContext` with AbortSignal cleanup. If neither API exists, the manual UI remains usable. No live native browser registration was verified in this environment.
 
 Reference: [WebMCP API updates](https://developer.chrome.com/docs/ai/webmcp/updates), [WebMCP proposal](https://webmachinelearning.github.io/webmcp/docs/proposal.html). See `docs/HOMEWORK_2_CONTRACT.md`.
+
+
+## HW3: real-time chat
+
+1. Create or reuse a Firebase project. Enable Authentication → Google provider; add localhost and the eventual deployment hostname to authorized domains.
+2. Register a Web app. Set the **public web config** fields in frontend/.env. Generate an Admin service account locally; use `GOOGLE_APPLICATION_CREDENTIALS` pointing to its private file, or `FIREBASE_SERVICE_ACCOUNT_JSON` via a secret environment variable, never committed.
+3. Create a Pusher Channels app. Fill in the server-only APP_ID, KEY, SECRET and CLUSTER in backend/.env; put only KEY and CLUSTER in frontend/.env. Use the same app and cluster on both sides.
+4. Reuse the Atlas replica-set database; allow only your current IP for local development. The service account must have access to the required app collections.
+5. Start `npm.cmd run dev`, open localhost:5173 and select **HW3 Chat**. Sign in using Google. Use two browser sessions to check channel isolation, realtime delivery and history reload.
+6. For the rubric, open browser DevTools → Network → WS. After Google sign-in, send 21+ messages and switch rooms; verify a single active Pusher WebSocket, no duplicate message events, and correct room isolation. On mobile resize the chat container around 600px, inspect `aria-expanded`, 44px controls, and run Lighthouse Accessibility. Record the actual score (do not fabricate).
+
+The runtime uses the Firebase Admin SDK to verify tokens including revocation. The backend stores messages in MongoDB, watches only inserts in the two allowed rooms, and publishes channel events through Pusher. Both rooms are available only after verified Google sign-in. The chat is not enabled without configuration; no auth bypass is offered. Read the contract and deployment checklist in `docs/HOMEWORK_3_CONTRACT.md`.
+
+### Deployment (prepared, not live)
+
+After resolving outstanding security audit findings, configure a Render Blueprint using `render.yaml` in the HW3 repository branch. Its build explicitly stops on high/critical vulnerabilities. Set secret environment variables in the Render dashboard and authorize that environment's stable egress IP in Atlas; add the final hostname to Firebase authorized domains. The backend serves the built frontend on the same HTTPS origin. Do not expose admin keys in VITE_* fields. A deployed URL has **not** been created or verified.
 
 ---
 

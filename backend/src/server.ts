@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import mongoose from 'mongoose';
+import { startChatStream, stopChatStream } from './chat/realtime.js';
 import { app } from './app.js';
 import { serverEnvSchema } from './config/env.js';
 
@@ -12,6 +13,7 @@ const server = app.listen(env.PORT, () => console.log(`API listening on http://l
 if (env.MONGODB_URI) {
   mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 }).then(() => {
     void mongoose.connection.db?.command({ ping: 1 }).then(() => console.log('MongoDB connected'));
+    void startChatStream().catch(() => console.error('Chat stream could not start; check Pusher and replica set configuration.'));
   }).catch((error: unknown) => {
     const detail = error instanceof Error ? error.name : 'UnknownError';
     console.error(`MongoDB connection failed (${detail}); credentials and URI are not logged.`);
@@ -22,6 +24,7 @@ if (env.MONGODB_URI) {
 
 const shutdown = async () => {
   server.close();
+  await stopChatStream();
   await mongoose.disconnect();
   process.exit(0);
 };
